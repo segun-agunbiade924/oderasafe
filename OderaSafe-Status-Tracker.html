@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OderaSafe™ — Build Status Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#C62828;--red-l:rgba(198,40,40,0.08);--red-m:rgba(198,40,40,0.18);
+  --green:#2E7D32;--green-l:rgba(46,125,50,0.08);--green-m:rgba(46,125,50,0.2);
+  --amber:#B45309;--amber-l:rgba(180,83,9,0.08);--amber-m:rgba(180,83,9,0.2);
+  --blue:#1565C0;--blue-l:rgba(21,101,192,0.08);--blue-m:rgba(21,101,192,0.2);
+  --purple:#5E35B1;--purple-l:rgba(94,53,177,0.08);
+  --bg:#F2F3F7;--bg2:#fff;--bg3:#F8F8FB;
+  --border:#D8D9E3;--border2:#C4C5D2;
+  --t1:#0E0F1A;--t2:#3D3F55;--t3:#7B7D96;--t4:#A8AABB;
+  --font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+  --r:10px;--rl:14px;--rxl:18px;
+  --sh:0 1px 3px rgba(14,15,26,.08),0 1px 2px rgba(14,15,26,.05);
+}
+body{font-family:var(--font-b);background:var(--bg);color:var(--t1);min-height:100vh}
+.topbar{background:linear-gradient(135deg,#0E1626,#1A2540);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 16px rgba(0,0,0,.25)}
+.top-logo{font-family:var(--font-h);font-size:20px;font-weight:800;color:#fff;display:flex;align-items:center;gap:10px}
+.top-logo .icon{width:32px;height:32px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.top-logo span{color:#FF6B6B}
+.top-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#4AFFA0;background:rgba(74,255,160,.12);padding:5px 12px;border-radius:20px;border:1px solid rgba(74,255,160,.2)}
+.top-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:#4AFFA0;animation:pg 2s infinite}
+@keyframes pg{0%,100%{opacity:1}50%{opacity:.3}}
+.container{max-width:1100px;margin:0 auto;padding:28px 24px}
+.progress-section{background:#fff;border-radius:var(--rxl);padding:24px 28px;box-shadow:var(--sh);margin-bottom:28px;border:1px solid var(--border)}
+.prog-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.prog-title{font-family:var(--font-h);font-size:22px;font-weight:700;color:var(--t1)}
+.prog-subtitle{font-size:12px;color:var(--t3);margin-top:3px}
+.prog-pct{font-family:var(--font-h);font-size:36px;font-weight:800;color:var(--green)}
+.prog-bar-wrap{background:var(--bg);border-radius:8px;height:12px;overflow:hidden;margin-bottom:10px;border:1px solid var(--border)}
+.prog-bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--green),#4CAF50);transition:width 1.2s ease}
+.prog-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.ps-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;text-align:center}
+.ps-val{font-family:var(--font-h);font-size:22px;font-weight:800}
+.ps-lbl{font-size:10px;color:var(--t3);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.legend{display:flex;gap:20px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--t2)}
+.leg-dot{width:10px;height:10px;border-radius:50%}
+.phase-block{background:#fff;border-radius:var(--rxl);box-shadow:var(--sh);margin-bottom:20px;border:1px solid var(--border);overflow:hidden}
+.phase-header{padding:18px 24px;display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none;border-bottom:1px solid var(--border);transition:background .15s}
+.phase-header:hover{background:var(--bg3)}
+.phase-num{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.phase-info{flex:1}
+.phase-name{font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--t1)}
+.phase-meta{font-size:11px;color:var(--t3);margin-top:2px}
+.phase-progress{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.phase-pct{font-family:var(--font-h);font-size:14px;font-weight:700}
+.phase-mini-bar{width:80px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.phase-mini-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.phase-chevron{font-size:12px;color:var(--t3);transition:transform .3s;flex-shrink:0}
+.phase-chevron.open{transform:rotate(180deg)}
+.phase-body{padding:20px 24px;display:none}
+.phase-body.open{display:block}
+.tasks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.task-card{border:1.5px solid var(--border);border-radius:var(--rl);padding:14px 16px;position:relative;overflow:hidden}
+.task-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.task-card.done{background:rgba(46,125,50,.04);border-color:var(--green-m)}
+.task-card.done::before{background:var(--green)}
+.task-card.in-progress{background:rgba(180,83,9,.04);border-color:var(--amber-m)}
+.task-card.in-progress::before{background:var(--amber)}
+.task-card.next{background:rgba(21,101,192,.04);border-color:var(--blue-m)}
+.task-card.next::before{background:var(--blue)}
+.task-card.planned{background:rgba(100,100,120,.04);border-color:var(--border)}
+.task-card.planned::before{background:var(--border2)}
+.task-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:3px 8px;border-radius:20px;margin-bottom:8px}
+.tag-done{background:var(--green-l);color:var(--green);border:1px solid var(--green-m)}
+.tag-in-progress{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-m)}
+.tag-next{background:var(--blue-l);color:var(--blue);border:1px solid var(--blue-m)}
+.tag-planned{background:rgba(100,100,120,.08);color:var(--t3);border:1px solid var(--border)}
+.task-title{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:5px;line-height:1.35}
+.task-desc{font-size:11px;color:var(--t3);line-height:1.5;margin-bottom:10px}
+.task-files{display:flex;flex-wrap:wrap;gap:4px}
+.file-chip{font-size:9px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--bg3);border:1px solid var(--border);color:var(--t3);font-family:monospace}
+.file-chip.done{background:var(--green-l);color:var(--green);border-color:var(--green-m)}
+.next-steps{background:linear-gradient(135deg,#0E1626,#1A2540);border-radius:var(--rxl);padding:24px 28px;margin-top:28px;border:1px solid rgba(255,255,255,.06)}
+.ns-title{font-family:var(--font-h);font-size:18px;font-weight:700;color:#fff;margin-bottom:16px}
+.ns-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ns-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--rl);padding:14px 16px;cursor:pointer;transition:all .2s}
+.ns-card:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);transform:translateY(-2px)}
+.ns-num{font-size:10px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.ns-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:4px}
+.ns-sub{font-size:10px;color:rgba(255,255,255,.5);line-height:1.4}
+.ns-arrow{font-size:16px;margin-top:8px;color:rgba(255,255,255,.3)}
+.filter-tabs{display:flex;gap:4px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:4px;flex-wrap:wrap}
+.ftab{padding:6px 14px;border-radius:7px;font-size:11px;font-weight:600;border:none;background:transparent;cursor:pointer;color:var(--t3);transition:all .15s;font-family:var(--font-b)}
+.ftab.active{background:#fff;color:var(--t1);box-shadow:var(--sh)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.phase-complete-badge{font-size:10px;font-weight:700;color:var(--green);background:var(--green-l);border:1px solid var(--green-m);padding:3px 8px;border-radius:20px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="top-logo"><div class="icon">🛡️</div>Odera<span>Safe</span>™</div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="font-size:11px;color:rgba(255,255,255,.4)">Build Tracker v3.0 — Phase 3 Complete</div>
+    <div class="top-badge">Live Status</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="progress-section">
+    <div class="prog-header">
+      <div>
+        <div class="prog-title">OderaSafe™ — Full Build Roadmap</div>
+        <div class="prog-subtitle">Smart Estate OS · 5 Phases · 42 deliverables · Phase 3 complete ✓</div>
+      </div>
+      <div class="prog-pct" id="overall-pct">0%</div>
+    </div>
+    <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    <div style="font-size:11px;color:var(--t3);margin-bottom:4px" id="prog-label">Calculating...</div>
+    <div class="prog-stats">
+      <div class="ps-card"><div class="ps-val" style="color:var(--green)" id="cnt-done">0</div><div class="ps-lbl">Completed</div></div>
+      <div class="ps-card"><div class="ps-val" style="color:var(--amber)" id="cnt-progress">0</div><div class="ps-lbl">In Progress</div></div>
+      <div class="ps-card"><div class="ps-val" style="color:var(--blue)" id="cnt-next">0</div><div class="ps-lbl">Up Next</div></div>
+      <div class="ps-card"><div class="ps-val" style="color:var(--t3)" id="cnt-planned">0</div><div class="ps-lbl">Planned</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Done</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--amber)"></div>In Progress</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Up Next</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--border2)"></div>Planned</div>
+    </div>
+    <div class="filter-tabs">
+      <button class="ftab active" onclick="filterPhases('all',this)">All Phases</button>
+      <button class="ftab" onclick="filterPhases('done',this)">Done</button>
+      <button class="ftab" onclick="filterPhases('next',this)">Up Next</button>
+      <button class="ftab" onclick="filterPhases('planned',this)">Planned</button>
+    </div>
+  </div>
+
+  <div id="phases-container"></div>
+
+  <div class="next-steps">
+    <div class="ns-title">🚀 Phase 4 — Next Actions (Flutter Mobile)</div>
+    <div class="ns-grid" id="next-actions"></div>
+  </div>
+</div>
+
+<script>
+const PHASES = [
+  {
+    id:1,name:'Core UI & Prototype',color:'var(--green)',icon:'🎨',
+    desc:'3 role interfaces · 13 screens · Full interactions · Light theme',
+    tasks:[
+      {title:'Resident App — 7 Screens',desc:'Home, Visitors, Payments, Maintenance, Community, Election, Staff with live state',status:'done',files:['OderaSafe.html']},
+      {title:'Admin Dashboard — 4 Screens',desc:'Command center, Finance charts, CCTV surveillance grid, Resident directory',status:'done',files:['OderaSafe.html']},
+      {title:'Guard App — 2 Screens',desc:'Console with patrol checkpoints, gatehouse queue, tech job queue',status:'done',files:['OderaSafe.html']},
+      {title:'Live Interactions & State',desc:'Role switching, toast notifications, form validation, tab nav, real-time clock',status:'done',files:['OderaSafe.html']},
+      {title:'Light Mode Redesign',desc:'Full contrast-optimised light theme — all 3 roles, 13 screens',status:'done',files:['OderaSafe.html']},
+      {title:'QR Code Display (UI)',desc:'Visual QR pass rendering for visitor invitations and staff recurring passes',status:'done',files:['OderaSafe.html']},
+    ]
+  },
+  {
+    id:2,name:'Backend API & Database',color:'var(--green)',icon:'⚙️',
+    desc:'Node.js · Express · Firebase Realtime DB · Role auth · 12 route modules · 2,412 lines',
+    tasks:[
+      {title:'Express Server + Security',desc:'Helmet, CORS, rate limiting (SOS limiter), morgan, global error handler',status:'done',files:['server.js']},
+      {title:'Firebase Admin + DB Schema',desc:'18 root nodes, security rules, estate isolation, anonymous vote protection',status:'done',files:['config/firebase.js']},
+      {title:'Auth Middleware',desc:'Firebase token verify, role extraction, estate guard, levy-cleared guard',status:'done',files:['middleware/auth.js']},
+      {title:'Auth Routes',desc:'Register user with levy creation, FCM token update, logout + token revoke',status:'done',files:['routes/auth.js']},
+      {title:'Visitor & QR Routes',desc:'Create pass, real QR generation, gate scan, deny, entry log, cancel',status:'done',files:['routes/visitors.js']},
+      {title:'Payments & Paystack',desc:'Initiate transaction, webhook signature verify, levy generation, reminders',status:'done',files:['routes/payments.js']},
+      {title:'SOS & Incidents',desc:'Emergency blast to all on-duty guards with high-priority FCM, incident lifecycle',status:'done',files:['routes/incidents.js']},
+      {title:'Guards & Patrols',desc:'Duty toggle, checkpoint QR scan, performance scoring, patrol log',status:'done',files:['routes/incidents.js']},
+      {title:'Elections & Voting',desc:'Create election, anonymous voting, levy-cleared guard, results post-close',status:'done',files:['routes/all-routes.js']},
+      {title:'Staff Access System',desc:'Add/revoke staff, QR generation, guard verification, schedule enforcement',status:'done',files:['routes/all-routes.js']},
+      {title:'Community (Chat/Polls/Market)',desc:'Announcements with FCM push, block chat, poll voting, marketplace listings',status:'done',files:['routes/all-routes.js']},
+      {title:'Maintenance Tickets',desc:'Create ticket, SLA countdown, assign tech, resident rating, auto-reopen',status:'done',files:['routes/all-routes.js']},
+      {title:'Residents Directory API',desc:'List, filter by block/status, update, activate/deactivate',status:'done',files:['routes/all-routes.js']},
+      {title:'Analytics API',desc:'Estate KPIs, security metrics, finance breakdown, maintenance SLA stats',status:'done',files:['routes/all-routes.js']},
+      {title:'Push Notifications (FCM)',desc:'SOS blasts, visitor arrival, payment confirm, ticket updates, announcements',status:'done',files:['routes/visitors.js','routes/payments.js']},
+    ]
+  },
+  {
+    id:3,name:'Integrations & Real-time',color:'var(--green)',icon:'🔌',
+    desc:'Termii SMS · Cloudinary media · Socket.io real-time · Paystack webhooks · 1,478 lines',
+    tasks:[
+      {title:'Paystack Webhook Handler',desc:'charge.success → auto-confirm → update levy → notify resident + admin',status:'done',files:['routes/payments.js']},
+      {title:'Termii SMS Service',desc:'Full Nigerian SMS: visitor pass, SOS fallback, levy reminders, OTP, welcome, election alerts. Phone normalisation for all NG formats',status:'done',files:['services/sms.js']},
+      {title:'Cloudinary Media Upload',desc:'Single/multi/before-after upload middleware. Multer buffer → Cloudinary stream. Image transforms: thumbnail, card, avatar, cctvSnapshot, staffId',status:'done',files:['services/media.js']},
+      {title:'Socket.io Real-time Engine',desc:'Authenticated rooms: estate, role:admin, role:guard, resident, block chat. Firebase → Socket bridge for SOS, gate log, payments, tickets',status:'done',files:['services/socket.js']},
+      {title:'Live Gate Log Feed',desc:'Guard scans → Firebase child_added → broadcast to gate room + admin + resident instantly',status:'done',files:['services/socket.js']},
+      {title:'SOS Live Broadcast',desc:'Firebase SOS node → Socket blast to all on-duty guards with high-priority payload',status:'done',files:['services/socket.js']},
+      {title:'Guard GPS Streaming',desc:'guard:location event → broadcast to admin room → persist to DB (throttled)',status:'done',files:['services/socket.js']},
+      {title:'Block Chat Real-time',desc:'chat:send → Firebase persist → broadcast to block room via Socket',status:'done',files:['services/socket.js']},
+      {title:'Jest Test Suite',desc:'30+ tests: phone normalisation, SMS templates, SLA logic, media config, room naming, finance calcs',status:'done',files:['tests/services.test.js']},
+      {title:'CCTV WebRTC Live Stream',desc:'WebRTC or HLS proxy for live camera feeds — admin & guard only',status:'planned',files:['services/cctv.js']},
+      {title:'Email Notifications (SendGrid)',desc:'Monthly levy statements, election results, incident reports',status:'planned',files:['services/email.js']},
+    ]
+  },
+  {
+    id:4,name:'Mobile Apps (Flutter)',color:'var(--purple)',icon:'📱',
+    desc:'Resident App · Guard App · Offline mode · Native QR scanner · GPS tracking',
+    tasks:[
+      {title:'Flutter Project Scaffold',desc:'Flavors for resident/guard, Firebase Flutter SDK, GoRouter, Riverpod state management',status:'next',files:['flutter/pubspec.yaml','flutter/lib/main.dart']},
+      {title:'Resident Mobile App',desc:'All 7 screens in Flutter: Home, Visitors, Payments, Maintenance, Community, Election, Staff',status:'next',files:['flutter/lib/resident/']},
+      {title:'Guard Mobile App',desc:'Dark-mode guard app: Console, patrol QR scanner, gatehouse queue, job queue, SOS',status:'next',files:['flutter/lib/guard/']},
+      {title:'Native QR Scanner',desc:'Camera-based QR scanning — visitor passes, staff QRs, patrol checkpoints',status:'next',files:['flutter/lib/services/qr_scanner.dart']},
+      {title:'Socket.io Flutter Client',desc:'Real-time gate updates, SOS alerts, chat messages on mobile',status:'next',files:['flutter/lib/services/realtime.dart']},
+      {title:'GPS & Geo-fencing',desc:'Guard live location tracking, geo-fence breach alerts, nearest-guard SOS dispatch',status:'planned',files:['flutter/lib/services/location.dart']},
+      {title:'Offline Resilience (Hive)',desc:'Local DB for critical data, queue failed actions, sync on reconnect',status:'planned',files:['flutter/lib/services/offline.dart']},
+      {title:'SOS One-tap Button',desc:'3-second hold activation, silent SOS option, live audio/video capture, GPS auto-attach',status:'planned',files:['flutter/lib/widgets/sos_button.dart']},
+      {title:'Biometric Auth',desc:'Fingerprint/FaceID login for residents, PIN fallback for guards',status:'planned',files:['flutter/lib/auth/biometric.dart']},
+      {title:'App Store Submission',desc:'Google Play + Apple App Store listings, screenshots, PEGI rating, compliance review',status:'planned',files:[]},
+    ]
+  },
+  {
+    id:5,name:'AI, Admin Portal & SaaS',color:'var(--red)',icon:'🤖',
+    desc:'React admin portal · AI anomaly detection · Smart dispatch · Multi-estate SaaS · IoT gates',
+    tasks:[
+      {title:'React Admin Web Portal',desc:'Full browser dashboard: resident mgmt, financial reports, incident control room, bulk actions',status:'planned',files:['admin-portal/src/']},
+      {title:'AI Anomaly Detection',desc:'Flag unusual gate patterns, after-hours access, patrol skips — Firebase ML or custom model',status:'planned',files:['ai/anomaly.py']},
+      {title:'Smart Guard Dispatch',desc:'Auto-assign nearest on-duty guard on SOS using Haversine geo-distance calculation',status:'planned',files:['services/dispatch.js']},
+      {title:'Predictive Levy Reminders',desc:'ML-based reminder timing per resident payment history to maximise collection rate',status:'planned',files:['ai/levy_predictor.py']},
+      {title:'Multi-Estate SaaS Layer',desc:'Estate onboarding, tenant isolation, per-estate billing, white-label branding',status:'planned',files:['saas/onboarding.js']},
+      {title:'Estate Admin Self-Serve',desc:'Estate managers configure levy amounts, guard schedules, gates, checkpoints',status:'planned',files:['admin-portal/src/settings/']},
+      {title:'Financial Reports (PDF)',desc:'Monthly PDF levy statements, annual audit reports, expenditure summaries',status:'planned',files:['services/reports.js']},
+      {title:'IoT Gate Integration',desc:'API for smart gate motors — auto-open on QR approval, close on denial',status:'planned',files:['iot/gate-controller.js']},
+      {title:'NDPR Compliance & Audit',desc:'Data retention policies, consent flows, audit log immutability, right-to-erasure',status:'planned',files:['compliance/ndpr.js']},
+      {title:'Load Testing & Hardening',desc:'k6 load tests, Firebase index optimisation, API response time ≤200ms target',status:'planned',files:['tests/load/']},
+    ]
+  },
+];
+
+const NEXT_ACTIONS = [
+  {num:'01',name:'Flutter Project Setup',sub:'Scaffold + Firebase Flutter SDK',phase:4},
+  {num:'02',name:'Resident Mobile App',sub:'7 screens — Flutter widgets',phase:4},
+  {num:'03',name:'Guard Mobile App',sub:'Dark theme, patrol QR, SOS',phase:4},
+  {num:'04',name:'Native QR Scanner',sub:'Camera scan for passes & checkpoints',phase:4},
+  {num:'05',name:'Socket.io Client (Flutter)',sub:'Real-time gate + SOS on mobile',phase:4},
+  {num:'06',name:'GPS Tracking',sub:'Guard location + geo-fence alerts',phase:4},
+];
+
+function computeStats(){
+  let done=0,inProgress=0,next=0,planned=0,total=0;
+  PHASES.forEach(p=>p.tasks.forEach(t=>{total++;if(t.status==='done')done++;else if(t.status==='in-progress')inProgress++;else if(t.status==='next')next++;else planned++;}));
+  return{done,inProgress,next,planned,total};
+}
+
+function renderPhases(filter='all'){
+  const container=document.getElementById('phases-container');
+  container.innerHTML='';
+  PHASES.forEach((phase,pi)=>{
+    const tasks=filter==='all'?phase.tasks:phase.tasks.filter(t=>{
+      if(filter==='done')return t.status==='done';
+      if(filter==='in-progress')return t.status==='in-progress';
+      if(filter==='next')return t.status==='next';
+      if(filter==='planned')return t.status==='planned';
+      return true;
+    });
+    if(filter!=='all'&&!tasks.length)return;
+    const all=phase.tasks;
+    const doneCount=all.filter(t=>t.status==='done').length;
+    const inProg=all.filter(t=>t.status==='in-progress').length;
+    const pct=Math.round(((doneCount+inProg*0.5)/all.length)*100);
+    const pctColor=pct===100?'var(--green)':pct>50?'var(--amber)':pct>0?'var(--blue)':'var(--t3)';
+    const isComplete=pct===100;
+
+    const block=document.createElement('div');
+    block.className='phase-block';
+    block.innerHTML=`
+      <div class="phase-header" onclick="togglePhase(${pi})">
+        <div class="phase-num" style="background:${phase.color}22;color:${phase.color}">${phase.icon}</div>
+        <div class="phase-info">
+          <div class="phase-name" style="display:flex;align-items:center;gap:8px">
+            Phase ${phase.id}: ${phase.name}
+            ${isComplete?'<span class="phase-complete-badge">✓ Complete</span>':''}
+          </div>
+          <div class="phase-meta">${phase.desc} · ${doneCount}/${all.length} complete</div>
+        </div>
+        <div class="phase-progress">
+          <div class="phase-pct" style="color:${pctColor}">${pct}%</div>
+          <div class="phase-mini-bar"><div class="phase-mini-fill" style="width:${pct}%;background:${pctColor}"></div></div>
+        </div>
+        <div class="phase-chevron" id="chevron-${pi}">▼</div>
+      </div>
+      <div class="phase-body${pi<3?' open':''}" id="phase-body-${pi}">
+        <div class="tasks-grid">${tasks.map(t=>renderTask(t)).join('')}</div>
+      </div>`;
+    if(pi<3)setTimeout(()=>{const c=block.querySelector(`#chevron-${pi}`);if(c)c.classList.add('open');},0);
+    container.appendChild(block);
+  });
+}
+
+function renderTask(t){
+  const tagMap={
+    'done':['tag-done','✓ Done'],
+    'in-progress':['tag-in-progress','● In Progress'],
+    'next':['tag-next','↗ Up Next'],
+    'planned':['tag-planned','○ Planned'],
+  };
+  const[tagCls,tagTxt]=tagMap[t.status]||tagMap['planned'];
+  const filesHtml=t.files?.length?`<div class="task-files">${t.files.map(f=>`<span class="file-chip${t.status==='done'?' done':''}">${f}</span>`).join('')}</div>`:'';
+  return`<div class="task-card ${t.status}"><div class="task-tag ${tagCls}">${tagTxt}</div><div class="task-title">${t.title}</div><div class="task-desc">${t.desc}</div>${filesHtml}</div>`;
+}
+
+function togglePhase(pi){
+  const body=document.getElementById(`phase-body-${pi}`);
+  const ch=document.getElementById(`chevron-${pi}`);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  ch.classList.toggle('open',!isOpen);
+}
+
+function filterPhases(filter,btn){
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPhases(filter);
+  setTimeout(()=>{[0,1,2].forEach(pi=>{const b=document.getElementById(`phase-body-${pi}`);const c=document.getElementById(`chevron-${pi}`);if(b){b.classList.add('open');if(c)c.classList.add('open');}});},50);
+}
+
+function renderNextActions(){
+  document.getElementById('next-actions').innerHTML=NEXT_ACTIONS.map(a=>`
+    <div class="ns-card">
+      <div class="ns-num">Phase ${a.phase} · Step ${a.num}</div>
+      <div class="ns-name">${a.name}</div>
+      <div class="ns-sub">${a.sub}</div>
+      <div class="ns-arrow">→</div>
+    </div>`).join('');
+}
+
+function updateProgress(){
+  const s=computeStats();
+  const pct=Math.round(((s.done+s.inProgress*0.5)/s.total)*100);
+  document.getElementById('cnt-done').textContent=s.done;
+  document.getElementById('cnt-progress').textContent=s.inProgress;
+  document.getElementById('cnt-next').textContent=s.next;
+  document.getElementById('cnt-planned').textContent=s.planned;
+  document.getElementById('prog-label').textContent=`${s.done} of ${s.total} deliverables complete · ${s.next} up next · ${s.planned} planned`;
+  setTimeout(()=>{
+    document.getElementById('prog-fill').style.width=pct+'%';
+    document.getElementById('overall-pct').textContent=pct+'%';
+  },300);
+}
+
+renderPhases();
+renderNextActions();
+updateProgress();
+setTimeout(()=>{[0,1,2].forEach(pi=>{const b=document.getElementById(`phase-body-${pi}`);const c=document.getElementById(`chevron-${pi}`);if(b){b.classList.add('open');if(c)c.classList.add('open');}});},100);
+</script>
+</body>
+</html>

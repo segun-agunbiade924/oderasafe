@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OderaSafe™ — Smart Estate OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#C62828;--red-d:#8D1919;--red-l:rgba(198,40,40,0.09);--red-m:rgba(198,40,40,0.18);
+  --green:#2E7D32;--green-l:rgba(46,125,50,0.1);--green-m:rgba(46,125,50,0.18);
+  --amber:#C17F00;--amber-l:rgba(193,127,0,0.1);--amber-m:rgba(193,127,0,0.18);
+  --blue:#1565C0;--blue-l:rgba(21,101,192,0.1);
+  --purple:#5E35B1;--purple-l:rgba(94,53,177,0.1);
+  --bg:#F2F3F7;--bg2:#FFFFFF;--bg3:#F8F8FB;--bg4:#EDEEF3;--bg5:#E2E3EA;
+  --border:#D4D5DF;--border2:#C0C2D0;
+  --t1:#0E0F1A;--t2:#3D3F55;--t3:#7B7D96;--t4:#A8AABB;
+  --shadow:0 1px 3px rgba(14,15,26,0.08),0 1px 2px rgba(14,15,26,0.06);
+  --shadow-md:0 4px 12px rgba(14,15,26,0.1),0 2px 4px rgba(14,15,26,0.06);
+  --font-h:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+  --radius:10px;--radius-lg:14px;--radius-xl:18px;
+}
+
+html,body{height:100%;font-family:var(--font-b);background:var(--bg);color:var(--t1)}
+
+/* ═══════════════════════════════ LAYOUT ═══════════════════════════════ */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* TOP BAR */
+.topbar{
+  background:linear-gradient(135deg,#0E1626 0%,#1A2540 100%);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:0 20px;height:52px;
+  display:flex;align-items:center;gap:16px;flex-shrink:0;
+  box-shadow:0 2px 12px rgba(0,0,0,0.2);
+  position:relative;z-index:100;
+}
+.logo{font-family:var(--font-h);font-size:18px;font-weight:800;color:#fff;letter-spacing:-0.5px;flex-shrink:0;display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:var(--red);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.logo span{color:#FF6B6B}
+.role-tabs{display:flex;gap:2px;background:rgba(255,255,255,0.06);border-radius:9px;padding:3px;flex-shrink:0}
+.rtab{padding:5px 14px;border-radius:7px;font-size:11px;font-weight:600;font-family:var(--font-b);border:none;cursor:pointer;color:rgba(255,255,255,0.45);background:transparent;transition:all .2s;white-space:nowrap;letter-spacing:.3px}
+.rtab.active{background:var(--red);color:#fff;box-shadow:0 2px 8px rgba(198,40,40,0.4)}
+.rtab:hover:not(.active){color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.1)}
+.topbar-center{flex:1;display:flex;justify-content:center}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.live-chip{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#4AFFA0;background:rgba(74,255,160,0.12);padding:4px 10px;border-radius:20px;border:1px solid rgba(74,255,160,0.2)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#4AFFA0;animation:pulse-g 2s infinite}
+@keyframes pulse-g{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.clock-chip{font-size:11px;font-weight:500;color:rgba(255,255,255,0.5);letter-spacing:.5px}
+.topbar-avatar{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;border:1.5px solid rgba(255,255,255,0.15);cursor:pointer}
+.notif-bell{position:relative;cursor:pointer;color:rgba(255,255,255,0.5);font-size:16px;transition:color .2s}
+.notif-bell:hover{color:#fff}
+.bell-badge{position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:var(--red);border-radius:50%;border:1.5px solid #0E1626}
+
+/* MAIN BODY */
+.main{flex:1;display:flex;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{
+  width:56px;background:#fff;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:8px 0;gap:2px;flex-shrink:0;overflow:hidden;
+  box-shadow:2px 0 8px rgba(14,15,26,0.04);
+}
+.nav-item{
+  width:42px;height:42px;border-radius:11px;border:none;
+  background:transparent;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:all .2s;color:var(--t3);position:relative;flex-shrink:0;
+}
+.nav-item:hover{background:var(--bg4);color:var(--t2)}
+.nav-item.active{background:var(--red-l);color:var(--red)}
+.nav-item .ni-icon{font-size:17px;line-height:1}
+.nav-badge{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+.nav-divider{width:30px;height:1px;background:var(--border);margin:4px 0;flex-shrink:0}
+.nav-tooltip{
+  position:absolute;left:52px;background:var(--t1);color:#fff;
+  font-size:10px;font-weight:600;padding:4px 8px;border-radius:6px;
+  white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;
+  z-index:200;letter-spacing:.3px;
+}
+.nav-item:hover .nav-tooltip{opacity:1}
+
+/* CONTENT */
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+
+/* SCREENS */
+.screen{display:none;flex:1;overflow:hidden;flex-direction:column;animation:fadeIn .2s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* SCREEN HEADER */
+.scr-hdr{
+  padding:14px 20px 12px;border-bottom:1px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;gap:12px;
+  background:#fff;box-shadow:0 1px 0 var(--border);
+}
+.scr-title{font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--t1)}
+.scr-sub{font-size:10px;color:var(--t3);margin-top:2px;font-weight:500}
+.scr-hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.scr-hdr-tabs{display:flex;gap:2px;background:var(--bg4);border-radius:8px;padding:3px}
+.scr-tab{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;border:none;cursor:pointer;color:var(--t3);background:transparent;transition:all .15s;font-family:var(--font-b)}
+.scr-tab.active{background:#fff;color:var(--t1);box-shadow:var(--shadow)}
+.scr-tab:hover:not(.active){color:var(--t2)}
+
+/* BODY AREAS */
+.scr-body{flex:1;overflow-y:auto;padding:16px 20px;background:var(--bg)}
+.scr-2col{flex:1;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;background:var(--border);gap:1px}
+.scr-3col{flex:1;overflow:hidden;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--border);gap:1px}
+.col{overflow-y:auto;padding:16px;background:var(--bg)}
+.col-white{overflow-y:auto;padding:16px;background:#fff}
+
+/* ═══════════════════════════════ COMPONENTS ═══════════════════════════════ */
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:600;font-family:var(--font-b);border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;letter-spacing:.2px}
+.btn-primary{background:var(--red);color:#fff;box-shadow:0 2px 6px rgba(198,40,40,0.3)}
+.btn-primary:hover{background:var(--red-d);box-shadow:0 4px 10px rgba(198,40,40,0.35);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0);box-shadow:0 1px 3px rgba(198,40,40,0.3)}
+.btn-ghost{background:var(--bg4);color:var(--t2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg5);color:var(--t1)}
+.btn-success{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(46,125,50,0.25)}
+.btn-success:hover{background:#1B5E20}
+.btn-danger{background:var(--red-l);color:var(--red);border:1px solid var(--red-m)}
+.btn-danger:hover{background:var(--red-m)}
+.btn-warning{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-m)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:7px}
+.btn-full{width:100%;justify-content:center;padding:10px 14px}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow)}
+.card+.card{margin-top:10px}
+.card-flat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.card-flat+.card-flat{margin-top:8px}
+.card-accent-red{border-left:3px solid var(--red);border-radius:0 var(--radius) var(--radius) 0}
+.card-accent-amber{border-left:3px solid var(--amber);border-radius:0 var(--radius) var(--radius) 0}
+.card-accent-green{border-left:3px solid var(--green);border-radius:0 var(--radius) var(--radius) 0}
+.card-accent-blue{border-left:3px solid var(--blue);border-radius:0 var(--radius) var(--radius) 0}
+
+/* STAT CARDS */
+.stats-row{display:grid;gap:10px;margin-bottom:16px}
+.stats-4{grid-template-columns:repeat(4,1fr)}
+.stats-3{grid-template-columns:repeat(3,1fr)}
+.stats-2{grid-template-columns:repeat(2,1fr)}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--border)}
+.stat-card.sc-red::before{background:var(--red)}
+.stat-card.sc-green::before{background:var(--green)}
+.stat-card.sc-amber::before{background:var(--amber)}
+.stat-card.sc-blue::before{background:var(--blue)}
+.sc-val{font-family:var(--font-h);font-size:24px;font-weight:800;color:var(--t1);line-height:1}
+.sc-lbl{font-size:10px;color:var(--t3);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.sc-delta{font-size:10px;margin-top:6px;font-weight:500;display:flex;align-items:center;gap:3px}
+.sc-up{color:var(--green)}.sc-dn{color:var(--red)}.sc-neu{color:var(--t3)}
+
+/* BADGES */
+.badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.b-red{background:var(--red-l);color:var(--red);border:1px solid var(--red-m)}
+.b-green{background:var(--green-l);color:var(--green);border:1px solid var(--green-m)}
+.b-amber{background:var(--amber-l);color:var(--amber);border:1px solid var(--amber-m)}
+.b-blue{background:var(--blue-l);color:var(--blue);border:1px solid rgba(21,101,192,0.2)}
+.b-gray{background:var(--bg4);color:var(--t3);border:1px solid var(--border)}
+.b-purple{background:var(--purple-l);color:var(--purple);border:1px solid rgba(94,53,177,0.2)}
+
+/* LABELS */
+.sec-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:8px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* FORM FIELDS */
+.field{margin-bottom:12px}
+.field-label{font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;display:block}
+.field-input{width:100%;background:#fff;border:1.5px solid var(--border2);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--t1);font-family:var(--font-b);outline:none;transition:all .2s}
+.field-input:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-l)}
+.field-input::placeholder{color:var(--t4)}
+.field-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+select.field-input{cursor:pointer}
+textarea.field-input{resize:vertical;min-height:70px}
+
+/* TOGGLE SWITCH */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bg4)}
+.toggle-info .tl{font-size:12px;font-weight:500;color:var(--t1)}
+.toggle-info .ts{font-size:10px;color:var(--t3);margin-top:2px}
+.toggle-sw{width:38px;height:22px;border-radius:11px;border:none;cursor:pointer;position:relative;transition:background .25s;flex-shrink:0}
+.toggle-sw.on{background:var(--red)}
+.toggle-sw.off{background:var(--bg5);border:1.5px solid var(--border2)}
+.toggle-sw::after{content:'';position:absolute;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .25s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-sw.on::after{left:20px}
+.toggle-sw.off::after{left:3px}
+
+/* LIST ITEMS */
+.list-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bg4)}
+.list-item:last-child{border-bottom:none}
+.li-main{font-size:12px;font-weight:500;color:var(--t1)}
+.li-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.li-right{margin-left:auto;text-align:right;flex-shrink:0}
+
+/* AVATAR */
+.ava{border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--t2);flex-shrink:0}
+.ava-sm{width:28px;height:28px;font-size:10px}
+.ava-md{width:34px;height:34px;font-size:12px}
+.ava-lg{width:42px;height:42px;font-size:15px}
+.ava-red{background:var(--red-l);color:var(--red)}
+.ava-green{background:var(--green-l);color:var(--green)}
+.ava-blue{background:var(--blue-l);color:var(--blue)}
+.ava-amber{background:var(--amber-l);color:var(--amber)}
+.ava-purple{background:var(--purple-l);color:var(--purple)}
+
+/* SOS PULSE */
+@keyframes sos-ring{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.5)}70%{box-shadow:0 0 0 10px rgba(198,40,40,0)}}
+.sos-pulse{animation:sos-ring 1.8s infinite}
+
+/* PROGRESS BAR */
+.prog-wrap{background:var(--bg5);border-radius:4px;height:5px;overflow:hidden}
+.prog-bar{height:100%;border-radius:4px;transition:width .4s ease}
+.pg-red{background:var(--red)}.pg-amber{background:var(--amber)}.pg-green{background:var(--green)}.pg-blue{background:var(--blue)}
+
+/* BAR CHART */
+.bar-chart-wrap{display:flex;align-items:flex-end;gap:5px;height:64px;margin-bottom:4px}
+.bc-bar{flex:1;border-radius:4px 4px 0 0;transition:all .3s;cursor:pointer;min-height:4px}
+.bc-bar:hover{filter:brightness(1.1)}
+.bc-labels{display:flex;gap:5px;margin-bottom:12px}
+.bc-lbl{flex:1;font-size:9px;color:var(--t3);text-align:center;font-weight:600}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-legend{display:flex;flex-direction:column;gap:6px}
+.dl-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t2)}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ALERT BANNER */
+.alert-banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px}
+.ab-red{background:var(--red-l);border:1px solid var(--red-m)}
+.ab-amber{background:var(--amber-l);border:1px solid var(--amber-m)}
+.ab-green{background:var(--green-l);border:1px solid var(--green-m)}
+.ab-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.ab-red .ab-icon{background:var(--red);color:#fff}
+.ab-green .ab-icon{background:var(--green);color:#fff}
+.ab-amber .ab-icon{background:var(--amber);color:#fff}
+.ab-title{font-size:12px;font-weight:600;color:var(--t1)}
+.ab-sub{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding-bottom:12px;position:relative}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:11px;top:24px;bottom:0;width:1px;background:var(--border)}
+.tl-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;border:2px solid #fff;box-shadow:var(--shadow)}
+.tl-td{background:var(--green);color:#fff}.tl-ta{background:var(--amber);color:#fff}.tl-tr{background:var(--red);color:#fff}.tl-tb{background:var(--bg5);color:var(--t3)}
+.tl-content{flex:1;padding-top:2px}
+.tl-title{font-size:12px;font-weight:500;color:var(--t1)}
+.tl-meta{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* CCTV */
+.cctv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cctv-feed{background:#0A0E1A;border:2px solid var(--border);border-radius:var(--radius-lg);aspect-ratio:16/9;position:relative;overflow:hidden;cursor:pointer;transition:all .2s}
+.cctv-feed:hover{border-color:var(--border2);transform:scale(1.01)}
+.cctv-feed.sel{border-color:var(--red);box-shadow:0 0 0 3px var(--red-l)}
+.cctv-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;opacity:.05}
+.cctv-noise{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.015) 2px,rgba(255,255,255,.015) 4px)}
+.cctv-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:8px}
+.cctv-top{display:flex;justify-content:space-between;align-items:flex-start}
+.cctv-cam-name{font-size:9px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.55);padding:3px 7px;border-radius:4px;font-weight:600;backdrop-filter:blur(4px)}
+.cctv-live-badge{display:flex;align-items:center;gap:3px;font-size:8px;color:#FF6B6B;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:3px;font-weight:700}
+.cctv-motion-dot{width:7px;height:7px;border-radius:50%}
+.cctv-motion-dot.active{background:var(--red);animation:pulse-r 1s infinite}
+.cctv-motion-dot.clear{background:#4AFFA0;opacity:.7}
+@keyframes pulse-r{0%,100%{opacity:1}50%{opacity:.2}}
+.cctv-time{font-size:8px;color:rgba(255,255,255,.6);font-family:monospace;letter-spacing:.5px}
+.cctv-status{font-size:9px;color:rgba(255,255,255,.6);background:rgba(0,0,0,.4);padding:2px 6px;border-radius:3px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--border2)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(14,15,26,0.5);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);animation:fadeIn .2s ease}
+.modal{background:#fff;border-radius:var(--radius-xl);padding:24px;width:440px;max-width:calc(100vw - 40px);max-height:80vh;overflow-y:auto;box-shadow:0 24px 48px rgba(14,15,26,0.2);animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--t1)}
+.modal-close{width:28px;height:28px;border-radius:50%;border:none;background:var(--bg4);cursor:pointer;font-size:14px;color:var(--t3);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-close:hover{background:var(--bg5);color:var(--t1)}
+
+/* QR */
+.qr-box{background:var(--bg4);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-align:center}
+.qr-visual{width:90px;height:90px;background:#111;border-radius:10px;margin:0 auto 10px;display:grid;grid-template-columns:repeat(9,1fr);gap:1px;padding:7px}
+.qr-cell{border-radius:1px;background:#fff}
+.qr-cell.empty{background:transparent}
+
+/* CHAT */
+.chat-messages{display:flex;flex-direction:column;gap:8px;padding:12px 0}
+.chat-bubble{max-width:75%;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5}
+.cb-in{background:var(--bg4);color:var(--t1);align-self:flex-start;border-radius:3px 12px 12px 12px;border:1px solid var(--border)}
+.cb-out{background:var(--red);color:#fff;align-self:flex-end;border-radius:12px 3px 12px 12px}
+.cb-name{font-size:9px;color:var(--t3);font-weight:600;margin-bottom:3px}
+.cb-time{font-size:9px;margin-top:4px;opacity:.65}
+.chat-input-bar{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--border);flex-shrink:0}
+.chat-text-input{flex:1;background:var(--bg4);border:1.5px solid var(--border);border-radius:20px;padding:8px 14px;font-size:12px;color:var(--t1);font-family:var(--font-b);outline:none;transition:border .2s}
+.chat-text-input:focus{border-color:var(--red);background:#fff}
+.chat-send-btn{width:34px;height:34px;border-radius:50%;background:var(--red);border:none;cursor:pointer;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;box-shadow:0 2px 6px rgba(198,40,40,.3)}
+.chat-send-btn:hover{background:var(--red-d);transform:scale(1.05)}
+
+/* POLL */
+.poll-option{margin-bottom:10px}
+.poll-label-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.poll-label{font-weight:500;color:var(--t1)}
+.poll-pct{font-weight:700;color:var(--t2)}
+
+/* ELECTION CANDIDATE */
+.cand-card{background:#fff;border:2px solid var(--border);border-radius:var(--radius-xl);padding:16px;margin-bottom:12px;cursor:pointer;transition:all .2s}
+.cand-card:hover{border-color:var(--red);box-shadow:var(--shadow-md)}
+.cand-card.voted{border-color:var(--green);background:rgba(46,125,50,0.03)}
+.cand-card.voted .cand-vote-btn{background:var(--green);color:#fff;border-color:var(--green)}
+.cand-name{font-family:var(--font-h);font-size:15px;font-weight:700;color:var(--t1)}
+.cand-role{font-size:11px;color:var(--t3);margin-top:2px}
+.cand-manifesto{font-size:12px;color:var(--t2);line-height:1.6;margin:10px 0}
+.cand-vote-btn{width:100%;padding:9px;background:var(--bg4);border:2px solid var(--border);border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:var(--font-b);color:var(--t2)}
+.cand-vote-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-l)}
+
+/* STAFF SCHEDULE */
+.day-btn{width:28px;height:28px;border-radius:7px;border:none;font-size:10px;font-weight:700;cursor:pointer;transition:all .2s}
+.day-on{background:var(--red-l);color:var(--red);border:1.5px solid var(--red-m)}
+.day-off{background:var(--bg4);color:var(--t3);border:1.5px solid var(--border)}
+
+/* TICKET */
+.ticket{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.ticket::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.ticket.p1::before{background:var(--red)}
+.ticket.p2::before{background:var(--amber)}
+.ticket.p3::before{background:var(--blue)}
+.ticket-hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ticket-id{font-size:10px;color:var(--t3);font-family:monospace;font-weight:600}
+.ticket-desc{font-size:12px;font-weight:500;color:var(--t1);margin-bottom:6px}
+.ticket-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.ticket-meta span{font-size:10px;color:var(--t3)}
+
+/* FINANCE ROW */
+.fin-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bg4)}
+.fin-row:last-child{border-bottom:none}
+.fin-name{font-size:12px;font-weight:500;color:var(--t1)}
+.fin-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.fin-amt{font-family:var(--font-h);font-size:13px;font-weight:700}
+.fin-paid{color:var(--green)}.fin-unpaid{color:var(--amber)}.fin-overdue{color:var(--red)}.fin-expense{color:var(--red)}
+
+/* GUARD ENTRY */
+.entry-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;margin-bottom:8px;position:relative;transition:all .2s;box-shadow:var(--shadow)}
+.entry-card.ec-pending{border-left:4px solid var(--amber)}
+.entry-card.ec-allow{border-left:4px solid var(--green)}
+.entry-card.ec-deny{border-left:4px solid var(--red)}
+
+/* SEARCH BAR */
+.search-bar{display:flex;align-items:center;gap:3px;background:var(--bg4);border:1.5px solid var(--border);border-radius:9px;padding:4px 4px 4px 12px;transition:all .2s}
+.search-bar:focus-within{border-color:var(--red);background:#fff;box-shadow:0 0 0 3px var(--red-l)}
+.search-bar input{flex:1;background:transparent;border:none;outline:none;font-size:12px;color:var(--t1);font-family:var(--font-b)}
+.search-bar input::placeholder{color:var(--t4)}
+
+/* MARKETPLACE */
+.market-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);transition:all .2s;cursor:pointer}
+.market-card:hover{border-color:var(--border2);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.market-img{height:90px;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:36px}
+.market-body{padding:10px 12px}
+.market-name{font-size:12px;font-weight:600;color:var(--t1)}
+.market-price{font-family:var(--font-h);font-size:14px;font-weight:800;color:var(--red);margin-top:3px}
+.market-seller{font-size:10px;color:var(--t3);margin-top:2px}
+.market-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 16px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:10px;animation:slideInRight .3s ease;pointer-events:auto;max-width:300px}
+.toast.removing{animation:slideOutRight .3s ease forwards}
+@keyframes slideInRight{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes slideOutRight{from{opacity:1;transform:none}to{opacity:0;transform:translateX(60px)}}
+.toast-icon{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.toast-success .toast-icon{background:var(--green-l);color:var(--green)}
+.toast-error .toast-icon{background:var(--red-l);color:var(--red)}
+.toast-info .toast-icon{background:var(--blue-l);color:var(--blue)}
+.toast-msg{font-size:12px;font-weight:500;color:var(--t1);line-height:1.4}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .stats-4{grid-template-columns:repeat(2,1fr)}
+  .scr-2col,.scr-3col{grid-template-columns:1fr;overflow-y:auto}
+  .market-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="toast-wrap" class="toast-wrap"></div>
+
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">🛡️</div>
+      Odera<span>Safe</span>™
+    </div>
+    <div class="role-tabs">
+      <button class="rtab active" onclick="setRole('resident')">Resident</button>
+      <button class="rtab" onclick="setRole('admin')">Admin</button>
+      <button class="rtab" onclick="setRole('guard')">Guard</button>
+    </div>
+    <div class="topbar-right">
+      <div class="live-chip"><div class="live-dot"></div>System Live</div>
+      <div class="clock-chip" id="clock">00:00</div>
+      <div class="notif-bell" onclick="showNotifModal()">🔔<div class="bell-badge"></div></div>
+      <div class="topbar-avatar" id="user-avatar">EO</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="content" id="content">
+
+      <!-- ████████████████████ RESIDENT SCREENS ████████████████████ -->
+
+      <!-- R: HOME DASHBOARD -->
+      <div class="screen active" id="scr-r-home">
+        <div class="scr-hdr">
+          <div>
+            <div class="scr-title">Good evening, Emeka 👋</div>
+            <div class="scr-sub">Odera Estate · Block C · House 12C · Sat 26 Apr 2026</div>
+          </div>
+          <div class="scr-hdr-right">
+            <button class="btn btn-primary sos-pulse" onclick="triggerSOS(this)">🆘 Emergency SOS</button>
+          </div>
+        </div>
+        <div class="scr-body">
+          <div class="stats-row stats-3" style="margin-bottom:16px">
+            <div class="stat-card sc-green">
+              <div class="sc-val" style="color:var(--green);font-size:15px;letter-spacing:.5px">● ALL CLEAR</div>
+              <div class="sc-lbl">Security Status</div>
+              <div class="sc-delta sc-neu">Last patrol 2 min ago</div>
+            </div>
+            <div class="stat-card sc-amber">
+              <div class="sc-val" style="color:var(--amber)">₦57,000</div>
+              <div class="sc-lbl">Levy Outstanding</div>
+              <div class="sc-delta sc-dn">Due in 3 days</div>
+            </div>
+            <div class="stat-card sc-blue">
+              <div class="sc-val">3</div>
+              <div class="sc-lbl">Visitors Today</div>
+              <div class="sc-delta sc-neu">2 approved · 1 inside</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div>
+              <div class="sec-label">Live Notifications</div>
+              <div id="home-notifs">
+                <div class="card-flat card-accent-red" style="margin-bottom:8px">
+                  <div style="display:flex;align-items:flex-start;gap:8px">
+                    <span style="font-size:16px">🔴</span>
+                    <div><div style="font-size:12px;font-weight:500;color:var(--t1)">Guard patrol completed — Block C clear</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Security · 2 min ago</div></div>
+                  </div>
+                </div>
+                <div class="card-flat card-accent-amber" style="margin-bottom:8px">
+                  <div style="display:flex;align-items:flex-start;gap:8px">
+                    <span style="font-size:16px">💳</span>
+                    <div><div style="font-size:12px;font-weight:500;color:var(--t1)">Service levy ₦45,000 due in 3 days</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Finance · 1 hr ago</div></div>
+                  </div>
+                </div>
+                <div class="card-flat card-accent-green" style="margin-bottom:8px">
+                  <div style="display:flex;align-items:flex-start;gap:8px">
+                    <span style="font-size:16px">✅</span>
+                    <div><div style="font-size:12px;font-weight:500;color:var(--t1)">Visitor John Eze approved at gate</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Access · 3 hr ago</div></div>
+                  </div>
+                </div>
+                <div class="card-flat card-accent-blue" style="margin-bottom:8px">
+                  <div style="display:flex;align-items:flex-start;gap:8px">
+                    <span style="font-size:16px">📣</span>
+                    <div><div style="font-size:12px;font-weight:500;color:var(--t1)">Estate meeting Sunday 3pm — Club House</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Community · Yesterday</div></div>
+                  </div>
+                </div>
+                <div class="card-flat card-accent-blue">
+                  <div style="display:flex;align-items:flex-start;gap:8px">
+                    <span style="font-size:16px">🗳️</span>
+                    <div><div style="font-size:12px;font-weight:500;color:var(--t1)">Election open: Estate Chairman — 3 days left</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Election · Today</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="sec-label">Quick Actions</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+                <button class="card" style="border:none;cursor:pointer;text-align:center;padding:16px 10px;transition:all .2s" onclick="navTo('r-visitors')" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.12)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(14,15,26,0.08)'">
+                  <div style="font-size:24px;margin-bottom:6px">🔑</div>
+                  <div style="font-size:11px;font-weight:600;color:var(--t1)">Invite Visitor</div>
+                </button>
+                <button class="card" style="border:none;cursor:pointer;text-align:center;padding:16px 10px;transition:all .2s" onclick="navTo('r-payments')" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.12)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(14,15,26,0.08)'">
+                  <div style="font-size:24px;margin-bottom:6px">💳</div>
+                  <div style="font-size:11px;font-weight:600;color:var(--t1)">Pay Levy</div>
+                </button>
+                <button class="card" style="border:none;cursor:pointer;text-align:center;padding:16px 10px;transition:all .2s" onclick="navTo('r-maintenance')" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.12)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(14,15,26,0.08)'">
+                  <div style="font-size:24px;margin-bottom:6px">🔧</div>
+                  <div style="font-size:11px;font-weight:600;color:var(--t1)">Report Issue</div>
+                </button>
+                <button class="card" style="border:none;cursor:pointer;text-align:center;padding:16px 10px;transition:all .2s" onclick="navTo('r-community')" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.12)'" onmouseout="this.style.boxShadow='0 1px 3px rgba(14,15,26,0.08)'">
+                  <div style="font-size:24px;margin-bottom:6px">💬</div>
+                  <div style="font-size:11px;font-weight:600;color:var(--t1)">Community</div>
+                </button>
+              </div>
+              <div class="sec-label">Estate Security Status</div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+                  <div><div style="font-size:11px;font-weight:600;color:var(--t1)">Guards on Duty</div><div style="font-size:22px;font-weight:800;font-family:var(--font-h);color:var(--green)">6 / 8</div></div>
+                  <div><div style="font-size:11px;font-weight:600;color:var(--t1)">Patrols Today</div><div style="font-size:22px;font-weight:800;font-family:var(--font-h);">14</div></div>
+                  <div><div style="font-size:11px;font-weight:600;color:var(--t1)">Active Alerts</div><div style="font-size:22px;font-weight:800;font-family:var(--font-h);color:var(--red)">2</div></div>
+                </div>
+                <div class="prog-wrap"><div class="prog-bar pg-green" style="width:75%"></div></div>
+                <div style="font-size:10px;color:var(--t3);margin-top:4px">Security score: 75/100 — Good</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R: VISITORS -->
+      <div class="screen" id="scr-r-visitors">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Visitors & Access</div><div class="scr-sub">Manage visitor invitations and QR passes</div></div>
+          <div class="scr-hdr-right"><button class="btn btn-primary" onclick="openInviteModal()">+ New Invitation</button></div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div class="sec-label">Expected Visitors</div>
+            <div id="visitor-list">
+              <!-- populated by JS -->
+            </div>
+            <div class="sec-label" style="margin-top:16px">Active QR Pass</div>
+            <div class="qr-box">
+              <div class="qr-visual" id="qr-display"></div>
+              <div style="font-size:11px;color:var(--t3);font-weight:500">Visitor Pass</div>
+              <div style="font-family:var(--font-h);font-size:14px;font-weight:700;color:var(--t1);margin-top:3px">John Eze · JE-2026-0425</div>
+              <div style="font-size:10px;color:var(--t3);margin-top:3px">Valid: Today 5pm–10pm · Single entry</div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+                <button class="btn btn-ghost btn-sm" onclick="toast('QR copied to clipboard','success')">📋 Copy</button>
+                <button class="btn btn-ghost btn-sm" onclick="toast('QR shared via WhatsApp','success')">📤 Share</button>
+              </div>
+            </div>
+            <div class="sec-label" style="margin-top:16px">Entry Log</div>
+            <div id="entry-log-list"></div>
+          </div>
+          <div class="col">
+            <div class="sec-label">New Visitor Invitation</div>
+            <div class="field"><label class="field-label">Full Name</label><input class="field-input" id="inv-name" placeholder="Visitor's full name"></div>
+            <div class="field"><label class="field-label">Phone Number</label><input class="field-input" id="inv-phone" placeholder="+234 xxx xxx xxxx" type="tel"></div>
+            <div class="field-grid-2" style="margin-bottom:12px">
+              <div class="field"><label class="field-label">Purpose</label><select class="field-input" id="inv-purpose"><option>Guest</option><option>Driver / Pickup</option><option>Delivery</option><option>Service Provider</option><option>Family</option></select></div>
+              <div class="field"><label class="field-label">Vehicle Plate</label><input class="field-input" id="inv-plate" placeholder="e.g. LG-211-KJA"></div>
+            </div>
+            <div class="field-grid-2" style="margin-bottom:12px">
+              <div class="field"><label class="field-label">Date</label><input class="field-input" id="inv-date" type="date"></div>
+              <div class="field"><label class="field-label">Time</label><input class="field-input" id="inv-time" type="time" value="17:00"></div>
+            </div>
+            <div class="field"><label class="field-label">Number of Entries</label><select class="field-input" id="inv-entries"><option value="1">1 entry only</option><option value="2">2 entries</option><option value="0">All day access</option></select></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="tl">Notify me on arrival</div><div class="ts">Push alert when visitor reaches gate</div></div><button class="toggle-sw on" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="tl">Allow vehicle access</div><div class="ts">Log plate number at entry</div></div><button class="toggle-sw off" onclick="this.classList.toggle('on');this.classList.toggle('off')"></button></div>
+            <button class="btn btn-primary btn-full" style="margin-top:16px" onclick="generateInvite()">✉️ Generate & Send QR Pass</button>
+            <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="openBlacklistModal()">🚫 Manage Blacklist</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- R: PAYMENTS -->
+      <div class="screen" id="scr-r-payments">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Levy & Payments</div><div class="scr-sub">House 12C · Emeka Okafor · Account active</div></div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div class="card" style="background:linear-gradient(135deg,#FFF8F0,#FFF3E0);border-color:var(--amber-m);margin-bottom:14px">
+              <div style="font-size:10px;color:var(--amber);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px">Total Outstanding</div>
+              <div style="font-family:var(--font-h);font-size:32px;font-weight:800;color:var(--amber)">₦57,000</div>
+              <div style="font-size:11px;color:var(--t3);margin-top:4px">2 unpaid bills · Due May 1, 2026</div>
+              <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="openPayModal()">Pay Now →</button>
+            </div>
+            <div class="sec-label">Outstanding Bills</div>
+            <div id="outstanding-bills"></div>
+            <div class="sec-label" style="margin-top:14px">Payment History</div>
+            <div id="payment-history"></div>
+          </div>
+          <div class="col">
+            <div class="sec-label">Payment Summary</div>
+            <div class="card" style="margin-bottom:14px">
+              <canvas id="payment-chart" width="300" height="140"></canvas>
+            </div>
+            <div class="sec-label">Make a Payment</div>
+            <div class="field"><label class="field-label">Select Bill</label><select class="field-input" id="pay-bill"><option>Monthly Service Levy — ₦45,000</option><option>Generator Maintenance Fund — ₦12,000</option><option>All Outstanding — ₦57,000</option></select></div>
+            <div class="field"><label class="field-label">Payment Method</label><select class="field-input" id="pay-method"><option>Bank Transfer</option><option>Card Payment (Paystack)</option><option>USSD *844#</option></select></div>
+            <div class="card" style="background:var(--bg4);text-align:center;margin-bottom:12px">
+              <div style="font-size:10px;color:var(--t3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Transfer to Estate Account</div>
+              <div style="font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--t1)">0123 456 789</div>
+              <div style="font-size:12px;color:var(--t2);margin-top:2px;font-weight:500">Zenith Bank</div>
+              <div style="font-size:10px;color:var(--t3)">Odera Estate Management Ltd</div>
+              <div style="margin-top:10px;padding:8px;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--t3)">Ref: <span style="color:var(--t1);font-weight:700;letter-spacing:.5px">EMEKA-12C-APR26</span> <button onclick="toast('Reference copied!','success')" style="border:none;background:none;cursor:pointer;font-size:10px;color:var(--blue)">Copy</button></div>
+            </div>
+            <button class="btn btn-success btn-full" onclick="confirmPayment()">✓ I've Sent the Payment</button>
+            <div style="font-size:10px;color:var(--t3);margin-top:8px;text-align:center;line-height:1.6">Payments verified automatically within 15 minutes via bank webhook. You'll receive a push notification on confirmation.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R: MAINTENANCE -->
+      <div class="screen" id="scr-r-maintenance">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Report an Issue</div><div class="scr-sub">Submit and track maintenance requests</div></div>
+          <div class="scr-hdr-right">
+            <div class="scr-hdr-tabs">
+              <button class="scr-tab active" onclick="switchMaintenanceTab(this,'mt-open')">Open (2)</button>
+              <button class="scr-tab" onclick="switchMaintenanceTab(this,'mt-history')">History</button>
+            </div>
+          </div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div id="mt-open">
+              <div class="sec-label">My Open Tickets</div>
+              <div id="my-tickets"></div>
+            </div>
+            <div id="mt-history" style="display:none">
+              <div class="sec-label">Resolved Tickets</div>
+              <div id="resolved-tickets"></div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="sec-label">New Request</div>
+            <div class="field"><label class="field-label">Category</label><select class="field-input" id="tkt-cat"><option>Plumbing</option><option>Electrical</option><option>Structural</option><option>Security</option><option>Landscaping</option><option>Generator</option><option>Roads & Drainage</option></select></div>
+            <div class="field"><label class="field-label">Description</label><textarea class="field-input" id="tkt-desc" rows="3" placeholder="Describe the issue clearly..."></textarea></div>
+            <div class="field-grid-2" style="margin-bottom:12px">
+              <div class="field"><label class="field-label">Priority</label><select class="field-input" id="tkt-priority"><option value="1">P1 — Critical (safety risk)</option><option value="2">P2 — Moderate</option><option value="3">P3 — Low / Cosmetic</option></select></div>
+              <div class="field"><label class="field-label">Location</label><input class="field-input" id="tkt-loc" value="Block C, House 12C"></div>
+            </div>
+            <div class="card-flat" style="text-align:center;border-style:dashed;cursor:pointer;padding:20px;margin-bottom:12px" onclick="toast('Photo attached successfully','success')">
+              <div style="font-size:24px;margin-bottom:4px">📷</div>
+              <div style="font-size:12px;color:var(--t3);font-weight:500">Tap to attach photo / video evidence</div>
+              <div style="font-size:10px;color:var(--t4);margin-top:2px">Supports JPG, PNG, MP4 up to 50MB</div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="submitTicket()">Submit Maintenance Request</button>
+            <div class="card" style="margin-top:14px;background:var(--bg3)">
+              <div class="sec-label" style="margin-bottom:8px">SLA Response Times</div>
+              <div class="list-item"><span style="font-size:16px">🔴</span><div><div class="li-main">P1 Critical</div><div class="li-sub">Response within 2 hours</div></div></div>
+              <div class="list-item"><span style="font-size:16px">🟡</span><div><div class="li-main">P2 Moderate</div><div class="li-sub">Response within 24 hours</div></div></div>
+              <div class="list-item" style="border:none"><span style="font-size:16px">🔵</span><div><div class="li-main">P3 Low Priority</div><div class="li-sub">Response within 72 hours</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R: COMMUNITY -->
+      <div class="screen" id="scr-r-community">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Community Hub</div><div class="scr-sub">Estate announcements, chat, polls, and committees</div></div>
+          <div class="scr-hdr-right">
+            <div class="scr-hdr-tabs">
+              <button class="scr-tab active" onclick="switchCommTab(this,'ct-announcements')">Announcements</button>
+              <button class="scr-tab" onclick="switchCommTab(this,'ct-chat')">Block Chat</button>
+              <button class="scr-tab" onclick="switchCommTab(this,'ct-polls')">Polls</button>
+              <button class="scr-tab" onclick="switchCommTab(this,'ct-committees')">Committees</button>
+              <button class="scr-tab" onclick="switchCommTab(this,'ct-marketplace')">Marketplace</button>
+            </div>
+          </div>
+        </div>
+        <div class="scr-body" id="community-body">
+          <div id="ct-announcements">
+            <div id="announcement-feed"></div>
+          </div>
+          <div id="ct-chat" style="display:none">
+            <div style="max-width:640px;margin:0 auto">
+              <div class="sec-label">Block C Group Chat</div>
+              <div class="card" style="padding:0;overflow:hidden">
+                <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
+                  <div class="ava ava-sm ava-red">BC</div>
+                  <div><div style="font-size:12px;font-weight:600;color:var(--t1)">Block C Residents</div><div style="font-size:10px;color:var(--green)">● 14 members online</div></div>
+                </div>
+                <div id="chat-messages" class="chat-messages" style="padding:12px 14px;max-height:360px;overflow-y:auto"></div>
+                <div class="chat-input-bar" style="padding:10px 14px">
+                  <input class="chat-text-input" id="chat-input" placeholder="Message Block C..." onkeydown="if(event.key==='Enter')sendChat()">
+                  <button class="chat-send-btn" onclick="sendChat()">›</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="ct-polls" style="display:none">
+            <div style="max-width:640px">
+              <div class="sec-label">Active Estate Polls</div>
+              <div id="polls-list"></div>
+            </div>
+          </div>
+          <div id="ct-committees" style="display:none">
+            <div id="committees-list" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+          </div>
+          <div id="ct-marketplace" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="sec-label" style="margin-bottom:0">Estate Marketplace</div>
+              <button class="btn btn-primary btn-sm" onclick="openListingModal()">+ List Item</button>
+            </div>
+            <div class="market-grid" id="market-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R: ELECTION -->
+      <div class="screen" id="scr-r-election">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Election Center</div><div class="scr-sub">Estate Chairman Election 2026 · Closes in 3 days, 4 hours</div></div>
+          <div class="scr-hdr-right"><span class="badge b-red">● Voting Open</span></div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div class="stats-row stats-3" style="margin-bottom:14px">
+              <div class="stat-card"><div class="sc-val">247</div><div class="sc-lbl">Eligible</div></div>
+              <div class="stat-card sc-green"><div class="sc-val" style="color:var(--green)">134</div><div class="sc-lbl">Voted</div></div>
+              <div class="stat-card sc-amber"><div class="sc-val" style="color:var(--amber)">54%</div><div class="sc-lbl">Turnout</div></div>
+            </div>
+            <div class="sec-label">Candidates</div>
+            <div id="candidate-list"></div>
+          </div>
+          <div class="col">
+            <div class="sec-label">Election Rules</div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="timeline">
+                <div class="tl-item"><div class="tl-dot tl-td">✓</div><div class="tl-content"><div class="tl-title">One household, one vote</div><div class="tl-meta">Enforced automatically by system</div></div></div>
+                <div class="tl-item"><div class="tl-dot tl-td">✓</div><div class="tl-content"><div class="tl-title">Financial clearance required</div><div class="tl-meta">Only levy-cleared residents may vote</div></div></div>
+                <div class="tl-item"><div class="tl-dot tl-td">✓</div><div class="tl-content"><div class="tl-title">Anonymous voting</div><div class="tl-meta">Results hidden until election closes</div></div></div>
+                <div class="tl-item" style="padding-bottom:0"><div class="tl-dot tl-td">✓</div><div class="tl-content"><div class="tl-title">Full audit trail</div><div class="tl-meta">All votes cryptographically logged</div></div></div>
+              </div>
+            </div>
+            <div class="sec-label">Your Eligibility</div>
+            <div class="alert-banner ab-green" style="margin-bottom:14px">
+              <div class="ab-icon">✓</div>
+              <div><div class="ab-title">You are eligible to vote</div><div class="ab-sub">Account cleared · House 12C · 1 vote remaining</div></div>
+            </div>
+            <div class="sec-label">Previous Election Results</div>
+            <div class="card-flat" style="margin-bottom:6px">
+              <div class="fin-row" style="border:none;padding:0"><div><div class="fin-name">Chairman Election 2024</div><div class="fin-sub">Ade Okonkwo · Won with 61%</div></div><span class="badge b-green">148 votes</span></div>
+            </div>
+            <div class="card-flat">
+              <div class="fin-row" style="border:none;padding:0"><div><div class="fin-name">Treasurer Election 2025</div><div class="fin-sub">Adaeze Nwobi · Won with 78%</div></div><span class="badge b-green">182 votes</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- R: STAFF ACCESS -->
+      <div class="screen" id="scr-r-staff">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Staff & Recurring Access</div><div class="scr-sub">Manage domestic staff passes and access schedules</div></div>
+          <div class="scr-hdr-right"><button class="btn btn-primary" onclick="openStaffModal()">+ Add Staff Member</button></div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div class="sec-label">My Staff Members</div>
+            <div id="staff-list"></div>
+            <div class="sec-label" style="margin-top:14px">Staff Entry Log</div>
+            <div id="staff-log"></div>
+          </div>
+          <div class="col">
+            <div class="sec-label">Add New Staff</div>
+            <div class="field"><label class="field-label">Full Name</label><input class="field-input" id="st-name" placeholder="Staff member's full name"></div>
+            <div class="field-grid-2" style="margin-bottom:12px">
+              <div class="field"><label class="field-label">Role / Position</label><input class="field-input" id="st-role" placeholder="e.g. House Help, Driver"></div>
+              <div class="field"><label class="field-label">Phone</label><input class="field-input" id="st-phone" placeholder="+234 xxx xxx xxxx"></div>
+            </div>
+            <div class="field-grid-2" style="margin-bottom:12px">
+              <div class="field"><label class="field-label">ID Type</label><select class="field-input" id="st-idtype"><option>National ID</option><option>Driver's Licence</option><option>Voter's Card</option><option>Passport</option></select></div>
+              <div class="field"><label class="field-label">ID Number</label><input class="field-input" id="st-idnum" placeholder="ID document number"></div>
+            </div>
+            <div class="sec-label">Working Days</div>
+            <div style="display:flex;gap:6px;margin-bottom:12px" id="day-selector">
+              <button class="day-btn day-on" onclick="toggleDay(this)">M</button>
+              <button class="day-btn day-on" onclick="toggleDay(this)">T</button>
+              <button class="day-btn day-on" onclick="toggleDay(this)">W</button>
+              <button class="day-btn day-on" onclick="toggleDay(this)">T</button>
+              <button class="day-btn day-on" onclick="toggleDay(this)">F</button>
+              <button class="day-btn day-off" onclick="toggleDay(this)">S</button>
+              <button class="day-btn day-off" onclick="toggleDay(this)">S</button>
+            </div>
+            <div class="field-grid-2" style="margin-bottom:12px">
+              <div class="field"><label class="field-label">Entry From</label><input class="field-input" type="time" value="07:00"></div>
+              <div class="field"><label class="field-label">Entry Until</label><input class="field-input" type="time" value="18:00"></div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="addStaff()">Create Pass & Generate QR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ████████████████████ ADMIN SCREENS ████████████████████ -->
+
+      <!-- A: DASHBOARD -->
+      <div class="screen" id="scr-a-dashboard">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Command Center</div><div class="scr-sub">Odera Estate · Admin · Live overview</div></div>
+          <div class="scr-hdr-right">
+            <span class="badge b-red"><div style="width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse-r 1s infinite;display:inline-block"></div> 2 Active Alerts</span>
+            <button class="btn btn-ghost btn-sm" onclick="toast('Report exported to CSV','success')">Export</button>
+          </div>
+        </div>
+        <div class="scr-body">
+          <div class="stats-row stats-4">
+            <div class="stat-card sc-blue"><div class="sc-val">247</div><div class="sc-lbl">Total Residents</div><div class="sc-delta sc-up">▲ +3 this month</div></div>
+            <div class="stat-card sc-green"><div class="sc-val" style="color:var(--green)">94%</div><div class="sc-lbl">Collection Rate</div><div class="sc-delta sc-up">₦18.4M raised</div></div>
+            <div class="stat-card sc-amber"><div class="sc-val" style="color:var(--amber)">14</div><div class="sc-lbl">Open Tickets</div><div class="sc-delta sc-dn">▼ 3 SLA breaches</div></div>
+            <div class="stat-card sc-red"><div class="sc-val" style="color:var(--red)">2</div><div class="sc-lbl">Active Alerts</div><div class="sc-delta sc-neu">6 guards on duty</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div>
+              <div class="sec-label">Live Incidents</div>
+              <div id="admin-incidents"></div>
+              <div class="sec-label" style="margin-top:14px">Recent Payments</div>
+              <div id="admin-payments"></div>
+            </div>
+            <div>
+              <div class="sec-label">Revenue — Last 7 Days</div>
+              <div class="card" style="margin-bottom:14px">
+                <div class="bar-chart-wrap" id="revenue-chart"></div>
+                <div class="bc-labels" id="revenue-labels"></div>
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--t3)"><span>Weekly total: <strong style="color:var(--t1)">₦18.4M</strong></span><span>Daily avg: <strong style="color:var(--t1)">₦2.63M</strong></span></div>
+              </div>
+              <div class="sec-label">Guard Status</div>
+              <div id="admin-guards"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- A: FINANCE -->
+      <div class="screen" id="scr-a-finance">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Finance Dashboard</div><div class="scr-sub">Levy management, collections & expenditure — April 2026</div></div>
+          <div class="scr-hdr-right">
+            <button class="btn btn-ghost btn-sm" onclick="toast('CSV exported','success')">Export CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="sendReminders()">Send Reminders</button>
+          </div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div class="stats-row stats-2">
+              <div class="stat-card sc-green"><div class="sc-val" style="color:var(--green)">₦18.4M</div><div class="sc-lbl">Collected</div></div>
+              <div class="stat-card sc-red"><div class="sc-val" style="color:var(--red)">₦1.1M</div><div class="sc-lbl">Outstanding</div></div>
+            </div>
+            <div class="card" style="margin-bottom:14px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><div style="font-size:12px;font-weight:600;color:var(--t1)">Collection Rate</div><div style="font-family:var(--font-h);font-size:20px;font-weight:800;color:var(--green)">94.2%</div></div>
+              <div class="prog-wrap" style="height:10px"><div class="prog-bar pg-green" style="width:94.2%"></div></div>
+              <div style="font-size:10px;color:var(--t3);margin-top:6px">₦18.4M of ₦19.5M total levy collected</div>
+            </div>
+            <div class="sec-label">Recent Payments</div>
+            <div id="admin-recent-payments"></div>
+          </div>
+          <div class="col">
+            <div class="sec-label">Defaulters</div>
+            <div id="admin-defaulters"></div>
+            <div class="sec-label" style="margin-top:14px">Expenditure Tracking</div>
+            <div id="admin-expenditure"></div>
+            <div class="card" style="margin-top:14px;background:var(--bg3)">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;font-weight:600;color:var(--t1)">Month Balance</span></div>
+              <div style="display:flex;justify-content:space-between"><div><div style="font-size:10px;color:var(--t3)">Income</div><div style="font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--green)">₦18,400,000</div></div><div><div style="font-size:10px;color:var(--t3)">Expenses</div><div style="font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--red)">₦1,035,000</div></div><div><div style="font-size:10px;color:var(--t3)">Net</div><div style="font-family:var(--font-h);font-size:16px;font-weight:700;color:var(--blue)">₦17,365,000</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- A: CCTV -->
+      <div class="screen" id="scr-a-cctv">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Live CCTV Surveillance</div><div class="scr-sub">6 cameras active · Motion detection enabled · Recording</div></div>
+          <div class="scr-hdr-right">
+            <span class="badge b-green">● Recording</span>
+            <button class="btn btn-ghost btn-sm" onclick="toast('Switching to full screen mode','info')">Full Screen</button>
+          </div>
+        </div>
+        <div class="scr-body">
+          <div class="cctv-grid" id="cctv-grid"></div>
+          <div class="sec-label" style="margin-top:6px">Motion Detection Log</div>
+          <div id="motion-log"></div>
+        </div>
+      </div>
+
+      <!-- A: RESIDENTS DIRECTORY -->
+      <div class="screen" id="scr-a-residents">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Resident Directory</div><div class="scr-sub">247 registered · 12 pending onboarding</div></div>
+          <div class="scr-hdr-right">
+            <div class="search-bar" style="width:200px"><input id="resident-search" placeholder="Search residents..." oninput="filterResidents()"></div>
+            <button class="btn btn-primary btn-sm" onclick="openOnboardModal()">+ Onboard Resident</button>
+          </div>
+        </div>
+        <div class="scr-body">
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <select class="field-input" style="width:140px" id="filter-block" onchange="filterResidents()"><option value="">All Blocks</option><option>Block A</option><option>Block B</option><option>Block C</option><option>Block D</option></select>
+            <select class="field-input" style="width:160px" id="filter-status" onchange="filterResidents()"><option value="">All Status</option><option>Onboarded</option><option>Pending</option><option>Levy Default</option></select>
+          </div>
+          <div style="display:grid;grid-template-columns:28px 1fr 80px 90px 90px 110px;gap:8px;padding:6px 0;border-bottom:1.5px solid var(--border2);margin-bottom:4px">
+            <div></div>
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3)">Resident</div>
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3)">House</div>
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3)">Block</div>
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3)">Status</div>
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);text-align:right">Levy Status</div>
+          </div>
+          <div id="resident-directory"></div>
+        </div>
+      </div>
+
+      <!-- ████████████████████ GUARD SCREENS ████████████████████ -->
+
+      <!-- G: CONSOLE -->
+      <div class="screen" id="scr-g-console">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Guard Console</div><div class="scr-sub">Emeka Abiodun · Gate 1 · Night Shift · On duty since 18:00</div></div>
+          <div class="scr-hdr-right">
+            <button class="btn btn-primary sos-pulse" onclick="triggerGuardSOS(this)">🆘 Guard SOS</button>
+          </div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div class="alert-banner ab-red" style="margin-bottom:14px">
+              <div class="ab-icon">!</div>
+              <div style="flex:1">
+                <div class="ab-title">Active Alert: Unauthorized vehicle — Block A rear</div>
+                <div class="ab-sub">Dispatched to you · 5 min ago · Immediate response required</div>
+                <div style="display:flex;gap:6px;margin-top:8px">
+                  <button class="btn btn-primary btn-sm" onclick="respondAlert(this)">Responding Now</button>
+                  <button class="btn btn-ghost btn-sm" onclick="toast('Backup request sent to sergeant','info')">Request Backup</button>
+                </div>
+              </div>
+            </div>
+            <div class="sec-label">Patrol Checkpoints — Current Round</div>
+            <div id="patrol-checkpoints"></div>
+            <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="scanQR()">📷 Scan QR Checkpoint</button>
+            <div class="sec-label" style="margin-top:14px">My Performance Score</div>
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div style="font-family:var(--font-h);font-size:28px;font-weight:800;color:var(--green)">98</div>
+                <span class="badge b-green">Top Performer</span>
+              </div>
+              <div class="prog-wrap"><div class="prog-bar pg-green" style="width:98%"></div></div>
+              <div style="font-size:10px;color:var(--t3);margin-top:6px">Based on patrols completed, response time, and incident reports this week</div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="sec-label">Gatehouse — Visitor Queue</div>
+            <div id="gate-queue"></div>
+            <div class="sec-label" style="margin-top:14px">Entry Log — Today</div>
+            <div id="gate-entry-log"></div>
+            <button class="btn btn-ghost btn-full" style="margin-top:12px" onclick="toast('Incident report submitted to admin','success')">📋 File Incident Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- G: TECH QUEUE -->
+      <div class="screen" id="scr-g-techqueue">
+        <div class="scr-hdr">
+          <div><div class="scr-title">Technician Queue</div><div class="scr-sub">Femi Oladele · 3 assigned jobs · 1 in progress</div></div>
+          <div class="scr-hdr-right"><span class="badge b-amber">SLA Warning on 1 ticket</span></div>
+        </div>
+        <div class="scr-2col">
+          <div class="col">
+            <div class="sec-label">Assigned Jobs</div>
+            <div id="tech-tickets"></div>
+          </div>
+          <div class="col">
+            <div class="sec-label">Job Completion Report</div>
+            <div class="card">
+              <div style="font-size:11px;color:var(--t3);margin-bottom:12px">Reporting on: <strong style="color:var(--t1)">#TKT-0042 — Burst Pipe, House 12C</strong></div>
+              <div class="field"><label class="field-label">Work Performed</label><textarea class="field-input" rows="3" placeholder="Describe the repair process in detail..."></textarea></div>
+              <div class="field"><label class="field-label">Materials Used</label><input class="field-input" placeholder="List parts, quantities used..."></div>
+              <div class="field"><label class="field-label">Time Taken</label><select class="field-input"><option>Less than 1 hour</option><option>1–2 hours</option><option>2–4 hours</option><option>Half day</option><option>Full day</option></select></div>
+              <div class="card-flat" style="text-align:center;border-style:dashed;padding:16px;cursor:pointer;margin-bottom:12px" onclick="toast('Photos attached: before & after','success')">
+                <div style="font-size:20px;margin-bottom:4px">📸</div>
+                <div style="font-size:11px;color:var(--t3);font-weight:500">Attach before & after photos</div>
+                <div style="font-size:9px;color:var(--t4);margin-top:2px">Required for job closure</div>
+              </div>
+              <div class="field"><label class="field-label">Resident Rating (required for closure)</label>
+                <div style="display:flex;gap:6px" id="star-row">
+                  <button class="btn btn-ghost" style="font-size:18px;padding:6px 10px" onclick="rateStar(1)">★</button>
+                  <button class="btn btn-ghost" style="font-size:18px;padding:6px 10px" onclick="rateStar(2)">★</button>
+                  <button class="btn btn-ghost" style="font-size:18px;padding:6px 10px" onclick="rateStar(3)">★</button>
+                  <button class="btn btn-ghost" style="font-size:18px;padding:6px 10px" onclick="rateStar(4)">★</button>
+                  <button class="btn btn-ghost" style="font-size:18px;padding:6px 10px" onclick="rateStar(5)">★</button>
+                </div>
+              </div>
+              <button class="btn btn-success btn-full" onclick="completeJob()">✓ Mark Job Complete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+<div id="modal-container"></div>
+
+<script>
+// ═══════════════ STATE ═══════════════
+const STATE = {
+  role: 'resident',
+  currentScreen: 'r-home',
+  votedFor: null,
+  chatMessages: [
+    {from:'Ngozi A.',house:'H5A',msg:'Is the generator working on Block C side?',out:false,time:'5:12 PM'},
+    {from:'Me',msg:'Yes, came on at 7pm',out:true,time:'5:14 PM'},
+    {from:'Biodun M.',house:'H12C',msg:'Anyone know when the road by gate 2 will be fixed?',out:false,time:'5:18 PM'},
+    {from:'Estate Mgmt',msg:'Contractor visit Monday. Works start Tuesday.',out:false,time:'5:22 PM'},
+  ],
+  visitors:[
+    {name:'John Eze',role:'Driver',eta:'5:30 PM',status:'approved',initials:'JE'},
+    {name:'Ada Nwosu',role:'Guest',eta:'6:00 PM',status:'pending',initials:'AN'},
+    {name:'Kola Adeyemi',role:'Guest',eta:'Now',status:'inside',initials:'KA'},
+  ],
+  tickets:[
+    {id:'TKT-0042',desc:'Burst water pipe — backyard flooding garage',cat:'Plumbing',priority:1,status:'In Progress',tech:'Femi O.',sla:30,assigned:true},
+    {id:'TKT-0038',desc:'Faulty gate motor — front door won\'t open fully',cat:'Electrical',priority:2,status:'Pending',tech:'Unassigned',sla:65,assigned:false},
+  ],
+  resolvedTickets:[
+    {id:'TKT-0031',desc:'Broken light bulb — stairwell lamp',cat:'Electrical',priority:3,status:'Resolved',tech:'Kemi A.',resolved:'2 days ago'},
+    {id:'TKT-0028',desc:'Cracked wall tile — bathroom',cat:'Structural',priority:3,status:'Resolved',tech:'Tunde B.',resolved:'1 week ago'},
+  ],
+  staff:[
+    {name:'Mama Fatima',role:'House Help',initials:'MF',days:[1,1,1,1,1,0,0],entry:'07:00',exit:'18:00',status:'In',lastSeen:'Today 7:02 AM'},
+    {name:'Kunle Driver',role:'Personal Driver',initials:'KD',days:[1,1,1,1,1,1,0],entry:'06:30',exit:'20:00',status:'Out',lastSeen:'Today 4:45 PM'},
+    {name:'Ade Washer',role:'Laundry Service',initials:'AW',days:[0,0,1,0,0,1,0],entry:'08:00',exit:'15:00',status:'Out',lastSeen:'Wed 8:15 AM'},
+  ],
+  residents:[
+    {name:'Ngozi Adebayo',initials:'NA',house:'5A',block:'Block A',status:'Onboarded',levy:'Cleared'},
+    {name:'Emeka Okafor',initials:'EO',house:'12C',block:'Block C',status:'Onboarded',levy:'Defaulting'},
+    {name:'Biodun Martins',initials:'BM',house:'12C',block:'Block C',status:'Onboarded',levy:'Cleared'},
+    {name:'Sola Adegoke',initials:'SA',house:'2A',block:'Block A',status:'Onboarded',levy:'Overdue'},
+    {name:'Kelechi Ude',initials:'KU',house:'9B',block:'Block B',status:'Onboarded',levy:'Due Soon'},
+    {name:'Tunde Ojo',initials:'TO',house:'3B',block:'Block B',status:'Onboarded',levy:'Cleared'},
+    {name:'Amaka Eze',initials:'AE',house:'8A',block:'Block A',status:'Onboarded',levy:'Cleared'},
+    {name:'Fola Williams',initials:'FW',house:'14C',block:'Block C',status:'Pending',levy:'Due Today'},
+    {name:'Yemi Lawson',initials:'YL',house:'1A',block:'Block A',status:'Onboarded',levy:'Overdue'},
+    {name:'Chidi Obi',initials:'CO',house:'6D',block:'Block D',status:'Pending',levy:'N/A'},
+    {name:'Bimpe Adeleke',initials:'BA',house:'11B',block:'Block B',status:'Onboarded',levy:'Cleared'},
+    {name:'Uche Nwosu',initials:'UN',house:'4D',block:'Block D',status:'Onboarded',levy:'Cleared'},
+  ],
+  polls:[
+    {q:'Best generator schedule for Q2?',options:['6am–10pm daily','8am–12am split','24hr power target'],votes:[42,35,23],total:100,voted:null},
+    {q:'Should we extend the gym opening hours?',options:['Yes, 6am–10pm','Yes, 7am–11pm','No change'],votes:[55,28,17],total:100,voted:null},
+    {q:'Approve road resurfacing project — ₦2.4M levy?',options:['Yes, approve','No, defer','Request more quotes'],votes:[68,18,14],total:100,voted:null},
+  ],
+  marketItems:[
+    {name:'Dining chairs set (6)',price:'₦85,000',seller:'House 3B',icon:'🪑',condition:'Good'},
+    {name:'55" LG Smart TV',price:'₦220,000',seller:'House 7A',icon:'📺',condition:'Excellent'},
+    {name:'Baby stroller (Graco)',price:'₦45,000',seller:'House 11B',icon:'🍼',condition:'Good'},
+    {name:'Generator — 3.5KVA',price:'₦180,000',seller:'House 2A',icon:'⚡',condition:'Fair'},
+    {name:'Office desk & chair',price:'₦65,000',seller:'House 9B',icon:'🪑',condition:'Good'},
+    {name:'Washing machine (LG)',price:'₦130,000',seller:'House 5A',icon:'🫧',condition:'Excellent'},
+  ],
+  candidates:[
+    {name:'Ade Okonkwo',initials:'AO',role:'Incumbent Chairman · Block A',manifesto:'Committed to completing the CCTV upgrade, reducing levy defaults through fair payment plans, and improving generator availability to 22 hours daily by Q3 2026. Track record: 4 years of transparent governance.',color:'blue'},
+    {name:'Ngozi Ihejirika',initials:'NI',role:'Nominee · Block C',manifesto:'Will digitize all estate financial records, introduce a mobile payment app for bill payments, and create a transparent public dashboard for all estate expenditures. Financial analyst by profession.',color:'purple'},
+  ],
+  checkpoints:[
+    {name:'Main Gate Alpha',status:'done',time:'17:00'},
+    {name:'Block A Perimeter',status:'done',time:'17:20'},
+    {name:'Power Station',status:'done',time:'17:40'},
+    {name:'Block C Interior',status:'pending',time:'18:00'},
+    {name:'Back Gate Beta',status:'pending',time:'18:20'},
+    {name:'North Perimeter',status:'missed',time:'Missed'},
+  ],
+  gateQueue:[
+    {name:'John Eze',initials:'JE',dest:'House 12C',role:'Driver',qr:true,status:'waiting'},
+    {name:'Unknown Person',initials:'??',dest:'Unknown',role:'No pass · Claims delivery',plate:'LG-432-AKD',qr:false,status:'flagged'},
+  ],
+  gateLog:[
+    {name:'Kola Adeyemi',plate:'LG-211-KJA',type:'in',time:'17:03'},
+    {name:'Jumia Delivery',plate:'LG-889-DEL',type:'out',time:'16:44'},
+    {name:'Unknown Vehicle',plate:'No plate',type:'denied',time:'16:20'},
+    {name:'Ada Nwosu',plate:'LG-557-ANN',type:'in',time:'15:58'},
+    {name:'Mama Bello (Staff)',plate:'Walk-in',type:'in',time:'07:05'},
+  ],
+  entryLog:[
+    {name:'Kola Adeyemi',plate:'LG-211-KJA',type:'in',time:'17:03'},
+    {name:'Jumia Delivery',plate:'LG-889-DEL',type:'out',time:'16:44'},
+    {name:'Unknown Vehicle',plate:'No plate',type:'denied',time:'16:20'},
+  ],
+};
+
+// ═══════════════ NAVIGATION ═══════════════
+const navDef = {
+  resident:[
+    {id:'r-home',icon:'🏠',label:'Home'},
+    {id:'r-visitors',icon:'🔑',label:'Visitors',badge:true},
+    {id:'r-payments',icon:'💳',label:'Payments',badge:true},
+    {id:'r-maintenance',icon:'🔧',label:'Issues'},
+    {id:'r-community',icon:'💬',label:'Community'},
+    {id:'r-election',icon:'🗳️',label:'Election',badge:true},
+    {id:'r-staff',icon:'👥',label:'Staff'},
+  ],
+  admin:[
+    {id:'a-dashboard',icon:'📊',label:'Dashboard',badge:true},
+    {id:'a-finance',icon:'💰',label:'Finance'},
+    {id:'a-cctv',icon:'📹',label:'CCTV',badge:true},
+    {id:'a-residents',icon:'📋',label:'Directory'},
+  ],
+  guard:[
+    {id:'g-console',icon:'🛡️',label:'Console',badge:true},
+    {id:'g-techqueue',icon:'🔧',label:'Job Queue'},
+  ],
+};
+
+const roleDefaults={resident:'r-home',admin:'a-dashboard',guard:'g-console'};
+const userMap={resident:{label:'Resident',avatar:'EO'},admin:{label:'Admin',avatar:'AD'},guard:{label:'Guard',avatar:'EA'}};
+
+function buildNav(role){
+  const sb=document.getElementById('sidebar');
+  sb.innerHTML='';
+  navDef[role].forEach((item,i)=>{
+    const btn=document.createElement('button');
+    btn.className='nav-item'+(i===0?' active':'');
+    btn.innerHTML=`<span class="ni-icon">${item.icon}</span>${item.badge?'<div class="nav-badge"></div>':''}<div class="nav-tooltip">${item.label}</div>`;
+    btn.onclick=()=>navTo(item.id);
+    sb.appendChild(btn);
+    if(i===0){const d=document.createElement('div');d.className='nav-divider';sb.appendChild(d);}
+  });
+}
+
+function navTo(screenId){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const scr=document.getElementById('scr-'+screenId);
+  if(scr) scr.classList.add('active');
+  const role=STATE.role;
+  const idx=navDef[role].findIndex(n=>n.id===screenId);
+  const navItems=document.querySelectorAll('.nav-item');
+  if(navItems[idx]) navItems[idx].classList.add('active');
+  STATE.currentScreen=screenId;
+  renderScreen(screenId);
+}
+
+function setRole(role){
+  STATE.role=role;
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.rtab[onclick="setRole('${role}')"]`).classList.add('active');
+  document.getElementById('user-avatar').textContent=userMap[role].avatar;
+  buildNav(role);
+  const def=roleDefaults[role];
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const scr=document.getElementById('scr-'+def);
+  if(scr) scr.classList.add('active');
+  STATE.currentScreen=def;
+  renderScreen(def);
+}
+
+// ═══════════════ RENDER FUNCTIONS ═══════════════
+function renderScreen(id){
+  const fns={
+    'r-visitors':renderVisitors,
+    'r-payments':renderPayments,
+    'r-maintenance':renderMaintenance,
+    'r-community':renderCommunity,
+    'r-election':renderElection,
+    'r-staff':renderStaff,
+    'a-dashboard':renderAdminDashboard,
+    'a-finance':renderAdminFinance,
+    'a-cctv':renderCCTV,
+    'a-residents':renderDirectory,
+    'g-console':renderGuardConsole,
+    'g-techqueue':renderTechQueue,
+  };
+  if(fns[id]) fns[id]();
+}
+
+// ─── VISITORS ───
+function renderVisitors(){
+  const vl=document.getElementById('visitor-list');
+  if(!vl) return;
+  vl.innerHTML=STATE.visitors.map((v,i)=>`
+    <div class="list-item">
+      <div class="ava ava-md ${v.status==='approved'?'ava-green':v.status==='inside'?'ava-red':'ava-amber'}">${v.initials}</div>
+      <div><div class="li-main">${v.name}</div><div class="li-sub">${v.role} · ETA ${v.eta}</div></div>
+      <div class="li-right">${badgeFor(v.status)}</div>
+    </div>`).join('');
+
+  const el=document.getElementById('entry-log-list');
+  if(!el) return;
+  el.innerHTML=STATE.entryLog.map(e=>`
+    <div class="list-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:${e.type==='in'?'var(--green)':e.type==='denied'?'var(--red)':'var(--t3)'};flex-shrink:0"></div>
+      <div><div class="li-main">${e.name}</div><div class="li-sub">${e.plate}</div></div>
+      <div class="li-right" style="font-size:10px;color:${e.type==='denied'?'var(--red)':'var(--t3)'};font-weight:${e.type==='denied'?700:400}">${e.time} ${e.type.toUpperCase()}</div>
+    </div>`).join('');
+
+  generateQR();
+}
+
+function badgeFor(s){
+  const m={approved:'b-green',pending:'b-amber',inside:'b-red',done:'b-gray',missed:'b-red',waiting:'b-amber',flagged:'b-red'};
+  const l={approved:'Approved',pending:'Pending',inside:'Inside',done:'Done',missed:'Missed',waiting:'Waiting',flagged:'⚠ Flagged'};
+  return `<span class="badge ${m[s]||'b-gray'}">${l[s]||s}</span>`;
+}
+
+// ─── PAYMENTS ───
+function renderPayments(){
+  const ob=document.getElementById('outstanding-bills');
+  if(ob) ob.innerHTML=`
+    <div class="fin-row"><div><div class="fin-name">Monthly Service Levy</div><div class="fin-sub">Due: May 1, 2026</div></div><div><div class="fin-amt fin-unpaid">₦45,000</div></div></div>
+    <div class="fin-row"><div><div class="fin-name">Generator Maintenance Fund</div><div class="fin-sub">Due: May 15, 2026</div></div><div><div class="fin-amt fin-unpaid">₦12,000</div></div></div>`;
+
+  const ph=document.getElementById('payment-history');
+  if(ph) ph.innerHTML=`
+    <div class="fin-row"><div><div class="fin-name">March Service Levy</div><div class="fin-sub">Paid: Apr 1, 2026 · Ref: EMEKA-12C-MAR26</div></div><div class="fin-amt fin-paid">₦45,000</div></div>
+    <div class="fin-row"><div><div class="fin-name">Feb Service Levy</div><div class="fin-sub">Paid: Mar 1, 2026 · Ref: EMEKA-12C-FEB26</div></div><div class="fin-amt fin-paid">₦45,000</div></div>
+    <div class="fin-row"><div><div class="fin-name">Security Upgrade Levy</div><div class="fin-sub">Paid: Jan 15, 2026</div></div><div class="fin-amt fin-paid">₦25,000</div></div>
+    <div class="fin-row" style="border:none"><div><div class="fin-name">Jan Service Levy</div><div class="fin-sub">Paid: Feb 1, 2026</div></div><div class="fin-amt fin-paid">₦45,000</div></div>`;
+  drawPaymentChart();
+}
+
+function drawPaymentChart(){
+  const canvas=document.getElementById('payment-chart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const months=['Nov','Dec','Jan','Feb','Mar','Apr'];
+  const data=[45,45,70,45,45,57];
+  const maxV=Math.max(...data)+10;
+  const W=canvas.width,H=canvas.height,padL=40,padB=20,padT=10,padR=10;
+  const cW=W-padL-padR,cH=H-padT-padB;
+  ctx.clearRect(0,0,W,H);
+  ctx.font='9px DM Sans';ctx.fillStyle='#7B7D96';
+  // grid
+  for(let i=0;i<=4;i++){
+    const y=padT+cH*(1-i/4);
+    ctx.strokeStyle='#E2E3EA';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+    ctx.fillText('₦'+(Math.round(maxV*i/4))+'K',2,y+4);
+  }
+  const bW=(cW/months.length)*0.6,gap=(cW/months.length)*0.4/2;
+  months.forEach((m,i)=>{
+    const x=padL+i*(cW/months.length)+gap;
+    const bH=(data[i]/maxV)*cH;
+    const y=padT+cH-bH;
+    const grad=ctx.createLinearGradient(0,y,0,padT+cH);
+    grad.addColorStop(0,i===5?'#C62828':'#E57373');
+    grad.addColorStop(1,i===5?'rgba(198,40,40,0.3)':'rgba(229,115,115,0.2)');
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.roundRect(x,y,bW,bH,3);ctx.fill();
+    ctx.fillStyle='#7B7D96';ctx.fillText(m,x+bW/2-6,H-4);
+  });
+}
+
+// ─── MAINTENANCE ───
+function renderMaintenance(){
+  const mt=document.getElementById('my-tickets');
+  if(mt) mt.innerHTML=STATE.tickets.map(t=>ticketHTML(t)).join('');
+  const rt=document.getElementById('resolved-tickets');
+  if(rt) rt.innerHTML=STATE.resolvedTickets.map(t=>`
+    <div class="ticket p${t.priority}" style="opacity:.7">
+      <div class="ticket-hdr"><span class="badge ${t.priority===1?'b-red':t.priority===2?'b-amber':'b-blue'}">P${t.priority}</span><span class="ticket-id">#${t.id}</span><span class="badge b-green" style="margin-left:auto">Resolved</span></div>
+      <div class="ticket-desc">${t.desc}</div>
+      <div class="ticket-meta"><span>Resolved by ${t.tech}</span><span>·</span><span>${t.resolved}</span></div>
+    </div>`).join('');
+}
+
+function ticketHTML(t){
+  const slaColor=t.sla<40?'pg-green':t.sla<70?'pg-amber':'pg-red';
+  return `<div class="ticket p${t.priority}">
+    <div class="ticket-hdr">
+      <span class="badge ${t.priority===1?'b-red':t.priority===2?'b-amber':'b-blue'}">P${t.priority}</span>
+      <span class="ticket-id">#${t.id}</span>
+      <span class="badge ${t.status==='In Progress'?'b-amber':'b-blue'}" style="margin-left:auto">${t.status}</span>
+    </div>
+    <div class="ticket-desc">${t.desc}</div>
+    <div class="ticket-meta">
+      <span>Cat: ${t.cat}</span><span>·</span><span>${t.tech}</span><span>·</span>
+      <div class="prog-wrap" style="flex:1"><div class="prog-bar ${slaColor}" style="width:${t.sla}%"></div></div>
+      <span>SLA ${100-t.sla}% used</span>
+    </div>
+  </div>`;
+}
+
+// ─── COMMUNITY ───
+function renderCommunity(){
+  renderAnnouncements();
+  renderChatMessages();
+  renderPolls();
+  renderCommittees();
+  renderMarketplace();
+}
+
+function renderAnnouncements(){
+  const af=document.getElementById('announcement-feed');
+  if(!af) return;
+  const posts=[
+    {author:'Estate Management',av:'EM',avc:'ava-red',time:'Today · Official',badge:'b-red',btxt:'📢 Official',body:'Estate-wide generator maintenance scheduled for Saturday 26th April, 10am–2pm. Power will be unavailable during this window. Residents advised to plan accordingly.',actions:[{icon:'👍',label:'Like (12)'},{icon:'💬',label:'Comment (3)'}]},
+    {author:'Chairman Board',av:'CB',avc:'ava-blue',time:'Yesterday',badge:'b-blue',btxt:'📋 Minutes',body:'Meeting minutes from April 20 AGM are now available. Key resolutions: levy increase approved (₦50K from June), CCTV expansion approved (₦8.5M), gate expansion tabled.',actions:[{icon:'📄',label:'Download PDF'},{icon:'💬',label:'Comment (7)'}]},
+    {author:'Security Committee',av:'SC',avc:'ava-amber',time:'2 days ago',badge:'b-amber',btxt:'🛡️ Security',body:'Reminder: All residents must register household vehicles on the estate portal before end of April. Unregistered vehicles may be denied entry from May 1.',actions:[{icon:'🔗',label:'Register Vehicle'},{icon:'👍',label:'Like (24)'}]},
+  ];
+  af.innerHTML=posts.map(p=>`
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="ava ava-md ${p.avc}">${p.av}</div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--t1)">${p.author}</div><div style="font-size:10px;color:var(--t3)">${p.time}</div></div>
+        <span class="badge ${p.badge}" style="margin-left:auto">${p.btxt}</span>
+      </div>
+      <div style="font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:10px">${p.body}</div>
+      <div style="display:flex;gap:8px">${p.actions.map(a=>`<button class="btn btn-ghost btn-sm" onclick="toast('${a.label.split(' ')[0]} action','info')">${a.icon} ${a.label}</button>`).join('')}</div>
+    </div>`).join('');
+}
+
+function renderChatMessages(){
+  const cm=document.getElementById('chat-messages');
+  if(!cm) return;
+  cm.innerHTML=STATE.chatMessages.map(m=>`
+    <div class="chat-bubble ${m.out?'cb-out':'cb-in'}">
+      ${!m.out&&m.from?`<div class="cb-name">${m.from}${m.house?' · '+m.house:''}</div>`:''}
+      ${m.msg}
+      <div class="cb-time">${m.time||''}</div>
+    </div>`).join('');
+  cm.scrollTop=cm.scrollHeight;
+}
+
+function renderPolls(){
+  const pl=document.getElementById('polls-list');
+  if(!pl) return;
+  pl.innerHTML=STATE.polls.map((p,pi)=>`
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-size:13px;font-weight:600;color:var(--t1);margin-bottom:12px">${p.q}</div>
+      ${p.options.map((opt,oi)=>`
+        <div class="poll-option">
+          <div class="poll-label-row"><span class="poll-label">${opt}</span><span class="poll-pct">${p.votes[oi]}%</span></div>
+          <div class="prog-wrap"><div class="prog-bar ${['pg-red','pg-amber','pg-blue'][oi%3]}" style="width:${p.votes[oi]}%"></div></div>
+        </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <div style="font-size:10px;color:var(--t3)">${p.total} votes · ${p.voted!==null?'You voted ✓':'Vote below'}</div>
+        ${p.voted===null?`<div style="display:flex;gap:4px">${p.options.map((opt,oi)=>`<button class="btn btn-ghost btn-sm" onclick="castPollVote(${pi},${oi})">${opt.split(' ')[0]}</button>`).join('')}</div>`:
+        `<span class="badge b-green">Voted ✓</span>`}
+      </div>
+    </div>`).join('');
+}
+
+function renderCommittees(){
+  const cl=document.getElementById('committees-list');
+  if(!cl) return;
+  const comms=[
+    {name:'Security Committee',chair:'Emeka Obi',members:5,icon:'🛡️',desc:'Oversees guard operations, incident response, and security infrastructure upgrades.',color:'red'},
+    {name:'Finance Committee',chair:'Treasurer Adaeze',members:4,icon:'💰',desc:'Manages levy collection, expenditure approval, and financial reporting to residents.',color:'green'},
+    {name:'Welfare Committee',chair:'Mama Chukwu',members:6,icon:'❤️',desc:'Organises community events, dispute resolution, and resident welfare programs.',color:'amber'},
+    {name:'Maintenance Committee',chair:'Engineer Tunde',members:3,icon:'🔧',desc:'Approves maintenance requests, manages technicians, and tracks SLA compliance.',color:'blue'},
+  ];
+  cl.innerHTML=comms.map(c=>`
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="ava ava-md ava-${c.color}" style="font-size:16px">${c.icon}</div>
+        <div><div style="font-size:13px;font-weight:700;color:var(--t1)">${c.name}</div><div style="font-size:10px;color:var(--t3)">Chair: ${c.chair} · ${c.members} members</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--t2);line-height:1.6">${c.desc}</div>
+    </div>`).join('');
+}
+
+function renderMarketplace(){
+  const mg=document.getElementById('market-grid');
+  if(!mg) return;
+  mg.innerHTML=STATE.marketItems.map(m=>`
+    <div class="market-card" onclick="toast('Contacting ${m.seller} about ${m.name}','info')">
+      <div class="market-img">${m.icon}</div>
+      <div class="market-body">
+        <div class="market-name">${m.name}</div>
+        <div class="market-price">${m.price}</div>
+        <div class="market-seller">${m.seller} · ${m.condition} condition</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── ELECTION ───
+function renderElection(){
+  const cl=document.getElementById('candidate-list');
+  if(!cl) return;
+  cl.innerHTML=STATE.candidates.map((c,i)=>`
+    <div class="cand-card${STATE.votedFor===i?' voted':''}" id="cand-${i}">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div class="ava ava-lg ava-${c.color}">${c.initials}</div>
+        <div style="flex:1"><div class="cand-name">${c.name}</div><div class="cand-role">${c.role}</div></div>
+        <span class="badge b-blue">Verified ✓</span>
+      </div>
+      <div class="cand-manifesto">${c.manifesto}</div>
+      <button class="cand-vote-btn" onclick="castVote(${i})">${STATE.votedFor===i?'✓ Your Vote Cast':'Cast Vote for '+c.name}</button>
+    </div>`).join('');
+}
+
+// ─── STAFF ───
+function renderStaff(){
+  const sl=document.getElementById('staff-list');
+  const days=['M','T','W','T','F','S','S'];
+  if(sl) sl.innerHTML=STATE.staff.map((s,i)=>`
+    <div class="card-flat" style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+      <div class="ava ava-md">${s.initials}</div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:600;color:var(--t1)">${s.name}</div>
+        <div style="font-size:10px;color:var(--t3)">${s.role}</div>
+        <div style="display:flex;gap:4px;margin-top:5px">${s.days.map((d,di)=>`<span class="day-btn ${d?'day-on':'day-off'}" style="pointer-events:none">${days[di]}</span>`).join('')}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="badge ${s.status==='In'?'b-green':'b-gray'}" style="margin-bottom:6px">${s.status}</div>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-ghost btn-sm" onclick="toast('QR pass displayed for ${s.name}','info')">QR</button>
+          <button class="btn btn-danger btn-sm" onclick="revokeStaff(${i})">Revoke</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const slog=document.getElementById('staff-log');
+  if(slog) slog.innerHTML=STATE.staff.map(s=>`
+    <div class="list-item">
+      <div class="ava ava-sm">${s.initials}</div>
+      <div><div class="li-main">${s.name}</div><div class="li-sub">${s.lastSeen}</div></div>
+      <span class="badge ${s.status==='In'?'b-green':'b-gray'}">${s.status}</span>
+    </div>`).join('');
+}
+
+// ─── ADMIN DASHBOARD ───
+function renderAdminDashboard(){
+  const ai=document.getElementById('admin-incidents');
+  if(ai) ai.innerHTML=[
+    {type:'SECURITY',tc:'b-red',id:'INC-0091',desc:'Unauthorized vehicle — Block A rear gate',meta:'5 min ago · Guard dispatched',p:1,live:true},
+    {type:'MAINTENANCE',tc:'b-amber',id:'INC-0089',desc:'Street light outage — Avenue 3, 4 lamps',meta:'22 min ago · Technician assigned',p:2},
+    {type:'ACCESS',tc:'b-blue',id:'INC-0087',desc:'QR scan failed — House 7B visitor rejected',meta:'41 min ago · Resident notified',p:3},
+    {type:'COMMUNITY',tc:'b-green',id:'INC-0085',desc:'New poll: Generator schedule Q2',meta:'1 hr ago · 34 votes',p:3},
+  ].map(inc=>`
+    <div class="ticket p${inc.p}" style="margin-bottom:8px">
+      <div class="ticket-hdr">
+        <span class="badge ${inc.tc}">${inc.type}</span>
+        <span class="ticket-id">#${inc.id}</span>
+        ${inc.live?'<span class="badge b-red" style="margin-left:auto">● Live</span>':''}
+      </div>
+      <div class="ticket-desc">${inc.desc}</div>
+      <div class="ticket-meta"><span>${inc.meta}</span></div>
+    </div>`).join('');
+
+  const ap=document.getElementById('admin-payments');
+  if(ap) ap.innerHTML=[
+    {name:'Ngozi Adebayo',house:'H5A',item:'Service Levy',amt:'₦45,000',time:'4:31 PM'},
+    {name:'Biodun Martins',house:'H12C',item:'Service Levy',amt:'₦45,000',time:'2:17 PM'},
+    {name:'Tunde Ojo',house:'H3B',item:'Generator Fund',amt:'₦12,000',time:'11:05 AM'},
+  ].map(p=>`
+    <div class="fin-row">
+      <div><div class="fin-name">${p.name} — ${p.house}</div><div class="fin-sub">${p.item} · Today ${p.time}</div></div>
+      <div class="fin-amt fin-paid">${p.amt}</div>
+    </div>`).join('');
+
+  const rc=document.getElementById('revenue-chart');
+  const rl=document.getElementById('revenue-labels');
+  if(rc){
+    const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const vals=[55,40,75,50,88,65,100];
+    rc.innerHTML=vals.map((v,i)=>`<div class="bc-bar" style="height:${v}%;background:${i===6?'var(--red)':'rgba(198,40,40,0.3)'}" title="${days[i]}"></div>`).join('');
+    if(rl) rl.innerHTML=days.map(d=>`<div class="bc-lbl">${d}</div>`).join('');
+  }
+
+  const ag=document.getElementById('admin-guards');
+  if(ag) ag.innerHTML=[
+    {name:'Emeka Abiodun',zone:'Main Gate',score:98,status:'active'},
+    {name:'Taiwo Fatai',zone:'Block B Perimeter',score:72,status:'patrol'},
+    {name:'Chukwudi Bello',zone:'Block C Interior',score:88,status:'active'},
+    {name:'Seun Oladele',zone:'Block D Back Gate',score:91,status:'active'},
+    {name:'Uche Okeke',zone:'Roving — All Zones',score:85,status:'idle'},
+  ].map(g=>`
+    <div class="list-item">
+      <div class="ava ava-sm">${g.name.split(' ').map(w=>w[0]).join('')}</div>
+      <div><div class="li-main">${g.name}</div><div class="li-sub">${g.zone}</div></div>
+      <div class="li-right">
+        <div style="font-size:10px;color:var(--t3);margin-bottom:3px">${g.score}pts</div>
+        <span class="badge ${g.status==='active'?'b-green':g.status==='patrol'?'b-amber':'b-gray'}">${g.status==='active'?'Active':g.status==='patrol'?'On Patrol':'Idle'}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ─── ADMIN FINANCE ───
+function renderAdminFinance(){
+  const arp=document.getElementById('admin-recent-payments');
+  if(arp) arp.innerHTML=[
+    {name:'Ngozi Adebayo',house:'H5A',item:'Service Levy',amt:'₦45,000',time:'Today 4:31 PM'},
+    {name:'Biodun Martins',house:'H12C',item:'Service Levy',amt:'₦45,000',time:'Today 2:17 PM'},
+    {name:'Tunde Ojo',house:'H3B',item:'Generator Fund',amt:'₦12,000',time:'Today 11:05 AM'},
+    {name:'Amaka Eze',house:'H8A',item:'Service Levy',amt:'₦45,000',time:'Yesterday'},
+    {name:'Chidi Obi',house:'H6D',item:'Service Levy',amt:'₦45,000',time:'Yesterday'},
+  ].map(p=>`<div class="fin-row"><div><div class="fin-name">${p.name} — ${p.house}</div><div class="fin-sub">${p.item} · ${p.time}</div></div><div class="fin-amt fin-paid">${p.amt}</div></div>`).join('');
+
+  const ad=document.getElementById('admin-defaulters');
+  if(ad) ad.innerHTML=[
+    {name:'Emeka Okafor',house:'H12C',overdue:'3 days',amt:'₦57,000',bills:'2 bills'},
+    {name:'Sola Adegoke',house:'H2A',overdue:'14 days',amt:'₦90,000',bills:'2 months'},
+    {name:'Yemi Lawson',house:'H1A',overdue:'7 days',amt:'₦45,000',bills:'1 bill'},
+    {name:'Kelechi Ude',house:'H9B',overdue:'Due in 2 days',amt:'₦45,000',bills:'pending'},
+    {name:'Fola Williams',house:'H14C',overdue:'Due today',amt:'₦45,000',bills:'due today'},
+  ].map(d=>`
+    <div class="fin-row">
+      <div><div class="fin-name">${d.name} — ${d.house}</div><div class="fin-sub">Overdue: ${d.overdue}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        <div class="fin-amt ${d.overdue.includes('Due')?'fin-unpaid':'fin-overdue'}">${d.amt}</div>
+        <button class="btn btn-ghost btn-sm" onclick="toast('Reminder sent to ${d.name}','success')">Remind</button>
+      </div>
+    </div>`).join('');
+
+  const ae=document.getElementById('admin-expenditure');
+  if(ae) ae.innerHTML=[
+    {name:'Generator Diesel',date:'Apr 20',amt:'₦350,000'},
+    {name:'Guard Salaries (6 guards)',date:'Apr 25',amt:'₦480,000'},
+    {name:'Road Maintenance',date:'Apr 18',amt:'₦120,000'},
+    {name:'OderaSafe™ License',date:'Apr 1',amt:'₦85,000'},
+  ].map(e=>`<div class="fin-row"><div><div class="fin-name">${e.name}</div><div class="fin-sub">${e.date}</div></div><div class="fin-amt fin-expense">−${e.amt}</div></div>`).join('');
+}
+
+// ─── CCTV ───
+function renderCCTV(){
+  const cg=document.getElementById('cctv-grid');
+  if(!cg) return;
+  const cams=[
+    {name:'CAM 1 — Main Gate',icon:'🚗',motion:'active',status:'Vehicle detected'},
+    {name:'CAM 2 — Block A Perimeter',icon:'🏘',motion:'clear',status:'Clear'},
+    {name:'CAM 3 — Power Station',icon:'⚡',motion:'clear',status:'Clear'},
+    {name:'CAM 4 — Back Gate Beta',icon:'🚪',motion:'clear',status:'Clear'},
+  ];
+  cg.innerHTML=cams.map((c,i)=>`
+    <div class="cctv-feed${i===0?' sel':''}" onclick="selectCam(this,${i})">
+      <div class="cctv-bg">${c.icon}</div>
+      <div class="cctv-noise"></div>
+      <div class="cctv-ui">
+        <div class="cctv-top">
+          <div class="cctv-cam-name">${c.name}</div>
+          <div class="cctv-live-badge"><div class="cctv-motion-dot ${c.motion}" style="display:inline-block;margin-right:3px"></div>LIVE</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end">
+          <div class="cctv-time" id="cctv-time-${i}">17:42:00</div>
+          <div class="cctv-status">${c.status}</div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const ml=document.getElementById('motion-log');
+  if(ml) ml.innerHTML=[
+    {cam:'CAM 1 Main Gate',status:'red',msg:'Vehicle approaching — logged plate LG-211-KJA',time:'17:41'},
+    {cam:'CAM 2 Block A',status:'amber',msg:'Unidentified figure detected near perimeter fence',time:'17:35'},
+    {cam:'CAM 4 Back Gate',status:'amber',msg:'Movement detected — confirmed as guard patrol',time:'17:28'},
+    {cam:'CAM 3 Power Station',status:'green',msg:'Clear — no unusual activity',time:'17:20'},
+  ].map(m=>`
+    <div class="list-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--${m.status==='red'?'red':m.status==='amber'?'amber':'green'});flex-shrink:0"></div>
+      <div><div class="li-main">${m.cam}</div><div class="li-sub">${m.msg}</div></div>
+      <div class="li-right">
+        <div style="font-size:10px;color:var(--t3)">${m.time}</div>
+        ${m.status!=='green'?`<button class="btn btn-ghost btn-sm" style="margin-top:3px" onclick="toast('Reviewing footage from ${m.cam}','info')">Review</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ─── DIRECTORY ───
+function renderDirectory(){
+  filterResidents();
+}
+
+function filterResidents(){
+  const search=(document.getElementById('resident-search')?.value||'').toLowerCase();
+  const block=document.getElementById('filter-block')?.value||'';
+  const status=document.getElementById('filter-status')?.value||'';
+  const rd=document.getElementById('resident-directory');
+  if(!rd) return;
+  const levyColors={Cleared:'b-green','Due Soon':'b-amber','Due Today':'b-amber',Defaulting:'b-red',Overdue:'b-red','N/A':'b-gray'};
+  const statColors={Onboarded:'b-green',Pending:'b-amber'};
+  const filtered=STATE.residents.filter(r=>{
+    if(search && !r.name.toLowerCase().includes(search)) return false;
+    if(block && r.block!==block) return false;
+    if(status==='Levy Default' && !['Defaulting','Overdue'].includes(r.levy)) return false;
+    if(status && status!=='Levy Default' && r.status!==status) return false;
+    return true;
+  });
+  rd.innerHTML=filtered.map(r=>`
+    <div style="display:grid;grid-template-columns:28px 1fr 80px 90px 90px 110px;gap:8px;padding:9px 0;border-bottom:1px solid var(--bg4);align-items:center">
+      <div class="ava ava-sm">${r.initials}</div>
+      <div><div class="li-main">${r.name}</div></div>
+      <div style="font-size:11px;color:var(--t2);font-weight:500">House ${r.house}</div>
+      <div style="font-size:11px;color:var(--t3)">${r.block}</div>
+      <div><span class="badge ${statColors[r.status]||'b-gray'}">${r.status}</span></div>
+      <div style="text-align:right"><span class="badge ${levyColors[r.levy]||'b-gray'}">${r.levy}</span></div>
+    </div>`).join('');
+  if(!filtered.length) rd.innerHTML=`<div style="padding:20px;text-align:center;color:var(--t3);font-size:12px">No residents match your search.</div>`;
+}
+
+// ─── GUARD CONSOLE ───
+function renderGuardConsole(){
+  const pc=document.getElementById('patrol-checkpoints');
+  if(pc) pc.innerHTML=STATE.checkpoints.map((cp,i)=>`
+    <div class="list-item">
+      <div style="width:22px;height:22px;border-radius:50%;background:${cp.status==='done'?'var(--green-l)':cp.status==='missed'?'var(--red-l)':'var(--bg4)'};color:${cp.status==='done'?'var(--green)':cp.status==='missed'?'var(--red)':'var(--t3)'};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${cp.status==='done'?'✓':cp.status==='missed'?'✕':'→'}</div>
+      <div><div class="li-main">${cp.name}</div></div>
+      <div class="li-right"><span style="font-size:10px;color:${cp.status==='missed'?'var(--red)':cp.status==='done'?'var(--t3)':'var(--amber)'};font-weight:${cp.status==='missed'?700:400}">${cp.time}</span></div>
+    </div>`).join('');
+
+  const gq=document.getElementById('gate-queue');
+  if(gq) gq.innerHTML=STATE.gateQueue.map((v,i)=>`
+    <div class="entry-card ${v.status==='flagged'?'ec-deny':v.status==='allowed'?'ec-allow':'ec-pending'}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div class="ava ava-md">${v.initials}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--t1)">${v.name}</div><div style="font-size:10px;color:${v.qr?'var(--green)':'var(--red)'};font-weight:500">${v.role}${v.plate?' · '+v.plate:''}</div></div>
+        <span class="badge ${v.qr?'b-green':'b-red'}">${v.qr?'QR Valid':'No Pass'}</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        ${v.qr?`<button class="btn btn-success" style="flex:1" onclick="allowGuest(${i},this)">✓ Allow Entry</button>`:
+        `<button class="btn btn-danger" style="flex:1" onclick="denyGuest(${i},this)">✕ Deny & Log</button>`}
+        <button class="btn btn-ghost" onclick="toast('Calling resident...','info')">📞 Call Host</button>
+      </div>
+    </div>`).join('');
+
+  const gel=document.getElementById('gate-entry-log');
+  if(gel) gel.innerHTML=STATE.gateLog.map(e=>`
+    <div class="list-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:${e.type==='in'?'var(--green)':e.type==='denied'?'var(--red)':'var(--t3)'};flex-shrink:0"></div>
+      <div><div class="li-main">${e.name}</div><div class="li-sub">${e.plate}</div></div>
+      <div class="li-right" style="font-size:10px;color:${e.type==='denied'?'var(--red)':'var(--t3)'};font-weight:${e.type==='denied'?700:400}">${e.time} ${e.type.toUpperCase()}</div>
+    </div>`).join('');
+}
+
+// ─── TECH QUEUE ───
+function renderTechQueue(){
+  const tt=document.getElementById('tech-tickets');
+  if(!tt) return;
+  const techJobs=[
+    {id:'TKT-0042',desc:'Burst water pipe — House 12C backyard flooding garage',priority:1,status:'In Progress',sla:25,tools:'Wrench set, pipe sealant, gloves',time:'1.5 hrs remaining'},
+    {id:'TKT-0038',desc:'Faulty gate motor — House 12C front door',priority:2,status:'Pending',sla:55,tools:'Motor kit, lubricant, multimeter',time:'10 hrs remaining'},
+    {id:'TKT-0035',desc:'Pothole repair — Avenue 3 junction',priority:3,status:'Pending',sla:30,tools:'Concrete mix, trowel, safety cones',time:'2 days remaining'},
+  ];
+  tt.innerHTML=techJobs.map((t,i)=>`
+    <div class="ticket p${t.priority}">
+      <div class="ticket-hdr">
+        <span class="badge ${t.priority===1?'b-red':t.priority===2?'b-amber':'b-blue'}">P${t.priority}</span>
+        <span class="ticket-id">#${t.id}</span>
+        <span class="badge ${t.status==='In Progress'?'b-amber':'b-gray'}" style="margin-left:auto">${t.status}</span>
+      </div>
+      <div class="ticket-desc">${t.desc}</div>
+      <div style="font-size:10px;color:var(--t3);margin:6px 0">🛠 ${t.tools}</div>
+      <div class="prog-wrap" style="margin-bottom:4px"><div class="prog-bar ${t.sla<40?'pg-green':t.sla<65?'pg-amber':'pg-red'}" style="width:${t.sla}%"></div></div>
+      <div style="font-size:9px;color:var(--t3);margin-bottom:8px">SLA: ${t.time}</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="startTechJob(${i},this)">▶ Start Job</button>
+        <button class="btn btn-ghost btn-sm" onclick="toast('Opening map navigation...','info')">🗺 Navigate</button>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════ ACTIONS ═══════════════
+function triggerSOS(btn){
+  const orig=btn.innerHTML;
+  btn.innerHTML='⚡ Alerting guards...';btn.style.background='#8D1919';
+  setTimeout(()=>{
+    btn.innerHTML='✓ Guards Alerted';btn.style.background='var(--green)';
+    toast('SOS triggered! 3 guards dispatched to your location.','error');
+    setTimeout(()=>{btn.innerHTML=orig;btn.style.background='';},2500);
+  },1200);
+}
+
+function triggerGuardSOS(btn){
+  const orig=btn.innerHTML;
+  btn.innerHTML='⚡ Sending SOS...';btn.style.background='#8D1919';
+  setTimeout(()=>{
+    btn.innerHTML='✓ Command Notified';btn.style.background='var(--green)';
+    toast('Guard SOS sent to command center and sergeant.','error');
+    setTimeout(()=>{btn.innerHTML=orig;btn.style.background='';},2500);
+  },1000);
+}
+
+function generateInvite(){
+  const name=document.getElementById('inv-name')?.value.trim();
+  if(!name){toast('Please enter the visitor\'s name','error');return;}
+  const phone=document.getElementById('inv-phone')?.value.trim();
+  if(!phone){toast('Please enter a phone number','error');return;}
+  const v={name,role:document.getElementById('inv-purpose')?.value||'Guest',eta:document.getElementById('inv-time')?.value||'5:00 PM',status:'pending',initials:name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()};
+  STATE.visitors.unshift(v);
+  toast(`QR pass created for ${name} & SMS sent!`,'success');
+  renderVisitors();
+  document.getElementById('inv-name').value='';
+  document.getElementById('inv-phone').value='';
+}
+
+function submitTicket(){
+  const desc=document.getElementById('tkt-desc')?.value.trim();
+  if(!desc){toast('Please describe the issue','error');return;}
+  const priority=parseInt(document.getElementById('tkt-priority')?.value||2);
+  const ticket={id:'TKT-00'+Math.floor(Math.random()*90+10),desc,cat:document.getElementById('tkt-cat')?.value||'General',priority,status:'Pending',tech:'Unassigned',sla:10,assigned:false};
+  STATE.tickets.unshift(ticket);
+  toast(`Ticket #${ticket.id} submitted! Technician being assigned.`,'success');
+  document.getElementById('tkt-desc').value='';
+  renderMaintenance();
+}
+
+function castVote(i){
+  if(STATE.votedFor!==null){toast('You have already voted in this election','error');return;}
+  STATE.votedFor=i;
+  toast(`Vote cast for ${STATE.candidates[i].name}! Your vote is recorded securely.`,'success');
+  renderElection();
+}
+
+function castPollVote(pollIdx,optIdx){
+  if(STATE.polls[pollIdx].voted!==null){toast('You already voted in this poll','error');return;}
+  STATE.polls[pollIdx].voted=optIdx;
+  STATE.polls[pollIdx].votes[optIdx]+=2;
+  toast('Your poll vote has been recorded!','success');
+  renderPolls();
+}
+
+function sendChat(){
+  const input=document.getElementById('chat-input');
+  const msg=input?.value.trim();
+  if(!msg) return;
+  const now=new Date();
+  STATE.chatMessages.push({msg,out:true,time:now.toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})});
+  input.value='';
+  renderChatMessages();
+  setTimeout(()=>{
+    const replies=['Thanks for the update!','Got it, appreciated 🙏','Will do, cheers!','OK noted. Thanks everyone.'];
+    STATE.chatMessages.push({from:'Ngozi A.',house:'H5A',msg:replies[Math.floor(Math.random()*replies.length)],out:false,time:new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})});
+    renderChatMessages();
+  },1500);
+}
+
+function addStaff(){
+  const name=document.getElementById('st-name')?.value.trim();
+  if(!name){toast('Please enter staff member\'s name','error');return;}
+  const role=document.getElementById('st-role')?.value.trim()||'Staff';
+  const days=[...document.getElementById('day-selector').querySelectorAll('.day-btn')].map(b=>b.classList.contains('day-on')?1:0);
+  STATE.staff.push({name,role,initials:name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(),days,entry:'07:00',exit:'18:00',status:'Out',lastSeen:'Never'});
+  toast(`Staff pass created for ${name}. QR generated!`,'success');
+  document.getElementById('st-name').value='';
+  document.getElementById('st-role').value='';
+  renderStaff();
+}
+
+function revokeStaff(i){
+  const name=STATE.staff[i].name;
+  STATE.staff.splice(i,1);
+  toast(`Access revoked for ${name}`,'info');
+  renderStaff();
+}
+
+function allowGuest(i,btn){
+  STATE.gateQueue[i].status='allowed';
+  const name=STATE.gateQueue[i].name;
+  STATE.gateLog.unshift({name,plate:STATE.gateQueue[i].plate||'Walk-in',type:'in',time:new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})});
+  toast(`${name} granted entry. Entry logged.`,'success');
+  renderGuardConsole();
+}
+
+function denyGuest(i,btn){
+  const name=STATE.gateQueue[i].name;
+  STATE.gateQueue.splice(i,1);
+  STATE.gateLog.unshift({name,plate:'No plate',type:'denied',time:new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit'})});
+  toast(`Entry denied and logged.`,'info');
+  renderGuardConsole();
+}
+
+function respondAlert(btn){btn.textContent='✓ En Route';btn.style.background='var(--green)';btn.style.color='#fff';toast('Response logged. Sergeant notified.','success');}
+
+function startTechJob(i,btn){
+  btn.textContent='📍 Location Verified';btn.style.background='var(--green)';btn.style.color='#fff';
+  toast('Job started. Timer running. Location verified.','success');
+}
+
+function completeJob(){toast('Job marked complete! Resident rating request sent. Ticket closed.','success');}
+function scanQR(){toast('QR scanner activated — point camera at checkpoint marker','info');}
+function confirmPayment(){toast('Payment confirmation submitted. Will verify within 15 minutes.','success');}
+function sendReminders(){toast('Payment reminders sent to 5 defaulting residents via SMS & push.','success');}
+function openListingModal(){toast('Marketplace listing form — coming in Phase 4 release','info');}
+function openBlacklistModal(){toast('Blacklist management: 2 entries currently blocked','info');}
+function openOnboardModal(){toast('Onboarding form for new resident','info');}
+function openInviteModal(){}
+function openPayModal(){toast('Opening secure payment gateway...','info');}
+function openStaffModal(){}
+function showNotifModal(){toast('You have 4 unread notifications','info');}
+
+function rateStar(n){
+  document.querySelectorAll('#star-row button').forEach((b,i)=>{
+    b.style.color=i<n?'var(--amber)':'';
+    b.style.background=i<n?'var(--amber-l)':'';
+    b.style.borderColor=i<n?'var(--amber-m)':'';
+  });
+}
+
+function switchMaintenanceTab(btn,tabId){
+  document.querySelectorAll('.scr-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['mt-open','mt-history'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  const t=document.getElementById(tabId);if(t)t.style.display='block';
+}
+
+function switchCommTab(btn,tabId){
+  document.querySelectorAll('#scr-r-community .scr-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['ct-announcements','ct-chat','ct-polls','ct-committees','ct-marketplace'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  const t=document.getElementById(tabId);if(t)t.style.display='block';
+  if(tabId==='ct-chat') setTimeout(()=>{const cm=document.getElementById('chat-messages');if(cm)cm.scrollTop=cm.scrollHeight;},50);
+}
+
+function selectCam(el,i){
+  document.querySelectorAll('.cctv-feed').forEach(f=>f.classList.remove('sel'));
+  el.classList.add('sel');
+  toast(`Viewing CAM ${i+1} — Click again to expand to full screen`,'info');
+}
+
+function toggleDay(btn){btn.classList.toggle('day-on');btn.classList.toggle('day-off');}
+
+function generateQR(){
+  const qr=document.getElementById('qr-display');if(!qr) return;
+  const pat=[1,0,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,1,0,0,1,0,1,1,0,1,0,1,0,1,1,0,1,0,1,0,1,1,0,0,1,1,0,1,0,1,1,0,1,1,0,0,1,0,1,0,1,1,0,1,0,1,1,0,1,0,0,1,1,0,1,0,1,0,1,1,0,1,0,1,0,1];
+  qr.innerHTML=pat.map(v=>`<div class="qr-cell${v?'':' empty'}"></div>`).join('');
+}
+
+// ═══════════════ TOAST ═══════════════
+function toast(msg,type='info'){
+  const wrap=document.getElementById('toast-wrap');
+  const el=document.createElement('div');
+  const icons={success:'✓',error:'!',info:'i'};
+  el.className=`toast toast-${type==='error'?'error':type==='success'?'success':'info'}`;
+  el.innerHTML=`<div class="toast-icon">${icons[type]||'i'}</div><div class="toast-msg">${msg}</div>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.classList.add('removing');setTimeout(()=>el.remove(),300);},3000);
+}
+
+// ═══════════════ CLOCK ═══════════════
+function updateClock(){
+  const el=document.getElementById('clock');
+  if(el) el.textContent=new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  // Update CCTV times
+  document.querySelectorAll('[id^="cctv-time-"]').forEach(t=>{
+    t.textContent=new Date().toLocaleTimeString('en-NG',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  });
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ═══════════════ INIT ═══════════════
+buildNav('resident');
+renderScreen('r-home');
+generateQR();
+</script>
+</body>
+</html>
